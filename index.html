@@ -191,6 +191,9 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
           <label>Nome do anunciante<input type="text" id="patroNome" placeholder="Ex.: Padaria do Centro"></label>
           <label>Slogan<input type="text" id="patroSlogan" placeholder="Ex.: O melhor pão da cidade"></label>
         </div>
+        <div style="margin-top:14px">
+          <label>Logo do anunciante (opcional)<input type="file" id="patroLogoArq" accept="image/*"></label>
+        </div>
         <div style="margin-top:10px"><button class="btn alt" type="button" id="patroAdd">Adicionar patrocinador</button></div>
         <ul id="patroLista" style="padding-left:18px;margin:14px 0 0"></ul>
       </div>
@@ -219,6 +222,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
   let cfg = {stream:"", yt:"", canal:"", locutor:"Locutor a definir", programa:"Programa da tarde", genero:"Variado", foto:"", live:false, patrocinadores:[]};
   let senhaAtual = "";
   let patro = [];
+  let patroLogoNova = null;
   let fotoNova = null;
   let hls = null;
 
@@ -244,9 +248,14 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     const lista = (cfg.patrocinadores && cfg.patrocinadores.length) ? cfg.patrocinadores : PLACEHOLDER_ADS;
     lista.forEach(s => {
       const d = document.createElement("div"); d.className = "sponsor";
-      d.innerHTML = "<strong></strong><small></small>";
-      d.querySelector("strong").textContent = s.nome;
-      d.querySelector("small").textContent = s.slogan;
+      if(s.logo){
+        const im = document.createElement("img");
+        im.src = s.logo; im.alt = s.nome;
+        im.style.cssText = "max-height:56px;max-width:100%;object-fit:contain;margin-bottom:8px";
+        d.appendChild(im);
+      }
+      const st = document.createElement("strong"); st.textContent = s.nome; d.appendChild(st);
+      const sm = document.createElement("small"); sm.textContent = s.slogan; d.appendChild(sm);
       box.appendChild(d);
     });
   }
@@ -401,17 +410,17 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     $("msg").textContent = "Foto pronta. Clique em Salvar e publicar.";
   });
 
-  function reduzirImagem(file){
+  function reduzirImagem(file, lim, tipo){
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        const max = 480;
+        const max = lim || 480;
         const s = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement("canvas");
         c.width = Math.round(img.width * s);
         c.height = Math.round(img.height * s);
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL("image/jpeg", 0.85));
+        resolve(c.toDataURL(tipo || "image/jpeg", 0.85));
       };
       img.onerror = reject;
       img.src = URL.createObjectURL(file);
@@ -429,7 +438,12 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     patro.forEach((p, i) => {
       const li = document.createElement("li");
       li.style.margin = "6px 0";
-      li.textContent = p.nome + " - " + p.slogan + " ";
+      if(p.logo){
+        const th = document.createElement("img");
+        th.src = p.logo; th.style.cssText = "height:24px;vertical-align:middle;margin-right:6px";
+        li.appendChild(th);
+      }
+      li.appendChild(document.createTextNode(p.nome + " - " + p.slogan + " "));
       const b = document.createElement("button");
       b.className = "btn alt";
       b.type = "button";
@@ -441,11 +455,19 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     });
   }
 
+  $("patroLogoArq").addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    if(!f) return;
+    patroLogoNova = await reduzirImagem(f, 240, "image/png");
+    $("msg").textContent = "Logo pronta. Clique em Adicionar patrocinador.";
+  });
+
   $("patroAdd").onclick = () => {
     const nome = $("patroNome").value.trim();
     if(!nome){ $("msg").textContent = "Digite o nome do anunciante."; return; }
-    patro.push({nome:nome, slogan: $("patroSlogan").value.trim() || "Anuncie na Candeia"});
+    patro.push({nome:nome, slogan: $("patroSlogan").value.trim() || "Anuncie na Candeia", logo: patroLogoNova || ""});
     $("patroNome").value = ""; $("patroSlogan").value = "";
+    patroLogoNova = null; $("patroLogoArq").value = "";
     renderPatro();
     $("msg").textContent = "Patrocinador adicionado. Clique em Salvar e publicar.";
   };
