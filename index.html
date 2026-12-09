@@ -221,9 +221,11 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
 
 <footer>Rádio Candeia · Web rádio 24 horas · página de teste</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script>
 (function(){
   // ===== CONFIGURAÇÃO INICIAL =====
+  let hls = null;
   const GENEROS = ["Variado","Pop","MPB","Sertanejo","Forró","Rock","Samba","Pagode","Gospel","Eletrônica","Hip Hop","Jazz","Clássica","Country","Reggae","Funk"];
   const SPONSORS = [
     {nome:"Sua marca aqui", slogan:"Anuncie na Candeia"},
@@ -333,14 +335,24 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
   playBtn.onclick = () => {
     if(!cfg.stream){ status.textContent = "Ainda não há endereço de streaming configurado."; return; }
     if(audio.paused){
-      audio.src = cfg.stream;
+      const isHls = /\.m3u8(\?|$)/i.test(cfg.stream);
+      if(isHls && window.Hls && Hls.isSupported()){
+        if(hls) hls.destroy();
+        hls = new Hls();
+        hls.loadSource(cfg.stream);
+        hls.attachMedia(audio);
+      } else {
+        audio.src = cfg.stream;
+      }
       audio.play().then(() => {
         playBtn.innerHTML = "&#10074;&#10074; Pausar";
         status.textContent = "Tocando ao vivo.";
         $("eq").classList.add("playing");
       }).catch(() => { status.textContent = "Não foi possível tocar este endereço."; });
     } else {
-      audio.pause(); audio.removeAttribute("src"); audio.load();
+      audio.pause();
+      if(hls){ hls.destroy(); hls = null; }
+      audio.removeAttribute("src"); audio.load();
       playBtn.innerHTML = "&#9654; Ouvir ao vivo";
       status.textContent = "Pausado.";
       $("eq").classList.remove("playing");
