@@ -69,7 +69,12 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
 td.time{color:var(--gold);font-weight:700;white-space:nowrap}
-.sponsors{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sponsors{overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.track{display:flex;gap:14px;width:max-content;animation:marquee 40s linear infinite}
+.sponsors:hover .track{animation-play-state:paused}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.sponsor{min-width:230px;transition:transform .3s,border-color .3s,box-shadow .3s}
+.sponsor:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 30px rgba(245,183,0,.15)}
 .sponsor{background:var(--panel2);border:1px dashed #3a3a4d;border-radius:14px;padding:18px;text-align:center}
 .sponsor strong{display:block;font-size:16px}
 .sponsor small{color:var(--muted)}
@@ -183,7 +188,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
         <label>Nome do programa<input type="text" id="cfgPrograma"></label>
         <label>Estilo em exibição<select id="cfgGenero"></select></label>
         <label>Foto do locutor (escolha um arquivo)<input type="file" id="cfgFotoArq" accept="image/*"></label>
-        <label class="check"><input type="checkbox" id="cfgLive"> Locutor está AO VIVO</label>
+        <label class="check"><input type="checkbox" id="cfgLive"> Transmitir AO VIVO agora (desmarcado = rádio 24 horas)</label>
       </div>
       <div style="margin-top:18px">
         <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Patrocinadores</h3>
@@ -196,6 +201,16 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
         </div>
         <div style="margin-top:10px"><button class="btn alt" type="button" id="patroAdd">Adicionar patrocinador</button></div>
         <ul id="patroLista" style="padding-left:18px;margin:14px 0 0"></ul>
+      </div>
+      <div style="margin-top:18px">
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Rádios para tocar quando estiver offline</h3>
+        <div class="grid2">
+          <label>Nome da rádio<input type="text" id="radioNome" placeholder="Ex.: Rádio Exemplo FM"></label>
+          <label>Endereço de transmissão (URL)<input type="text" id="radioUrl" placeholder="https://.../stream.mp3 ou .m3u8"></label>
+        </div>
+        <div style="margin-top:10px"><button class="btn alt" type="button" id="radioAdd">Adicionar rádio</button></div>
+        <ul id="radioLista" style="padding-left:18px;margin:14px 0 0"></ul>
+        <label style="margin-top:14px">Rádio que toca quando estiver offline<select id="cfgRadio24"></select></label>
       </div>
       <div style="display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap">
         <img id="fotoAtual" class="foto-atual" alt="" style="display:none">
@@ -219,12 +234,19 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     {nome:"Loja exemplo", slogan:"Os melhores preços da região"},
     {nome:"Seu negócio", slogan:"Fale com a gente"}
   ];
-  let cfg = {stream:"", yt:"", canal:"", locutor:"Locutor a definir", programa:"Programa da tarde", genero:"Variado", foto:"", live:false, patrocinadores:[]};
+  let cfg = {stream:"", yt:"", canal:"", locutor:"Locutor a definir", programa:"Programa da tarde", genero:"Variado", foto:"", live:false, patrocinadores:[], radios:[], radio24:""};
   let senhaAtual = "";
   let patro = [];
   let patroLogoNova = null;
+  let radios = [];
   let fotoNova = null;
   let hls = null;
+
+  function urlAtiva(){
+    if(cfg.live && cfg.stream) return {url: cfg.stream, nome: "ao vivo"};
+    const r = (cfg.radios || []).find(x => x.nome === cfg.radio24);
+    return r ? {url: r.url, nome: r.nome} : null;
+  }
 
   const $ = id => document.getElementById(id);
   const audio = $("audio"), playBtn = $("playBtn"), status = $("status");
@@ -245,8 +267,11 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
 
   function renderSponsors(){
     const box = $("sponsors"); box.innerHTML = "";
+    const track = document.createElement("div"); track.className = "track"; box.appendChild(track);
     const lista = (cfg.patrocinadores && cfg.patrocinadores.length) ? cfg.patrocinadores : PLACEHOLDER_ADS;
-    lista.forEach(s => {
+    const copias = Math.max(2, Math.ceil(6 / lista.length));
+    const meio = []; for(let i = 0; i < copias; i++) meio.push(...lista);
+    [...meio, ...meio].forEach(s => {
       const d = document.createElement("div"); d.className = "sponsor";
       if(s.logo){
         const im = document.createElement("img");
@@ -256,7 +281,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
       }
       const st = document.createElement("strong"); st.textContent = s.nome; d.appendChild(st);
       const sm = document.createElement("small"); sm.textContent = s.slogan; d.appendChild(sm);
-      box.appendChild(d);
+      track.appendChild(d);
     });
   }
 
@@ -333,20 +358,22 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
   }
 
   playBtn.onclick = () => {
-    if(!cfg.stream){ status.textContent = "Ainda não há endereço de streaming configurado."; return; }
+    const ativa = urlAtiva();
+    if(!ativa){ status.textContent = "Nenhuma transmissão configurada para tocar agora."; return; }
+    const streamAgora = ativa.url;
     if(audio.paused){
-      const isHls = /\.m3u8(\?|$)/i.test(cfg.stream);
+      const isHls = /\.m3u8(\?|$)/i.test(streamAgora);
       if(isHls && window.Hls && Hls.isSupported()){
         if(hls) hls.destroy();
         hls = new Hls();
-        hls.loadSource(cfg.stream);
+        hls.loadSource(streamAgora);
         hls.attachMedia(audio);
       } else {
-        audio.src = cfg.stream;
+        audio.src = streamAgora;
       }
       audio.play().then(() => {
         playBtn.innerHTML = "&#10074;&#10074; Pausar";
-        status.textContent = "Tocando ao vivo.";
+        status.textContent = ativa.nome === "ao vivo" ? "Tocando ao vivo." : "Tocando: " + ativa.nome;
         $("eq").classList.add("playing");
       }).catch(() => { status.textContent = "Não foi possível tocar este endereço."; });
     } else {
@@ -378,6 +405,8 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     $("cfgLive").checked = !!cfg.live;
     patro = (cfg.patrocinadores || []).slice();
     renderPatro();
+    radios = (cfg.radios || []).slice();
+    renderRadios();
     const fa = $("fotoAtual");
     if(cfg.foto){ fa.src = cfg.foto; fa.style.display = "block"; } else { fa.style.display = "none"; }
   }
@@ -473,6 +502,36 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     $("msg").textContent = "Patrocinador adicionado. Clique em Salvar e publicar.";
   };
 
+  function renderRadios(){
+    const ul = $("radioLista"); ul.innerHTML = "";
+    radios.forEach((r, i) => {
+      const li = document.createElement("li");
+      li.style.margin = "6px 0";
+      li.appendChild(document.createTextNode(r.nome + " - " + r.url + " "));
+      const b = document.createElement("button");
+      b.className = "btn alt"; b.type = "button"; b.textContent = "Remover";
+      b.style.padding = "4px 10px";
+      b.onclick = () => { radios.splice(i, 1); renderRadios(); };
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+    const sel = $("cfgRadio24"); sel.innerHTML = "";
+    const vazio = document.createElement("option"); vazio.value = ""; vazio.textContent = "(nenhuma)";
+    sel.appendChild(vazio);
+    radios.forEach(r => { const o = document.createElement("option"); o.value = r.nome; o.textContent = r.nome; sel.appendChild(o); });
+    sel.value = cfg.radio24 || "";
+  }
+
+  $("radioAdd").onclick = () => {
+    const nome = $("radioNome").value.trim();
+    const url = $("radioUrl").value.trim();
+    if(!nome || !url){ $("msg").textContent = "Informe o nome e o endereço da rádio."; return; }
+    radios.push({nome:nome, url:url});
+    $("radioNome").value = ""; $("radioUrl").value = "";
+    renderRadios();
+    $("msg").textContent = "Rádio adicionada. Clique em Salvar e publicar.";
+  };
+
   $("salvar").onclick = async () => {
     const body = {
       stream: $("cfgStream").value.trim(),
@@ -483,7 +542,9 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
       genero: $("cfgGenero").value,
       foto: fotoNova !== null ? fotoNova : cfg.foto,
       live: $("cfgLive").checked,
-      patrocinadores: patro
+      patrocinadores: patro,
+      radios: radios,
+      radio24: $("cfgRadio24").value
     };
     if(body.yt && !youtubeId(body.yt)){
       $("msg").textContent = "Link do YouTube não reconhecido. Use um link de vídeo ou de live.";
