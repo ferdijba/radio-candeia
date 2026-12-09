@@ -12,7 +12,9 @@ const DEFAULTS = {
   live: false,
   patrocinadores: [],
   radios: [],
-  radio24: ''
+  radio24: '',
+  locutores: [],
+  programacao: []
 };
 
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -45,6 +47,23 @@ function limpar(body) {
         nome: String((p && p.nome) || '').slice(0, 80),
         slogan: String((p && p.slogan) || '').slice(0, 120),
         logo: (p && typeof p.logo === 'string' && p.logo.startsWith('data:image/') && p.logo.length <= 150000) ? p.logo : ''
+      }));
+    } else if (k === 'locutores') {
+      out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 40).map(l => ({
+        nome: String((l && l.nome) || '').slice(0, 80),
+        foto: (l && typeof l.foto === 'string' && l.foto.startsWith('data:image/') && l.foto.length <= 150000) ? l.foto : ''
+      }));
+    } else if (k === 'programacao') {
+      const TIPOS = ['diaria', 'semanal', 'data'];
+      out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 300).map(p => ({
+        id: String((p && p.id) || '').slice(0, 40),
+        tipo: TIPOS.includes(p && p.tipo) ? p.tipo : 'diaria',
+        diaSemana: Math.min(6, Math.max(0, parseInt(p && p.diaSemana, 10) || 0)),
+        data: /^\d{4}-\d{2}-\d{2}$/.test((p && p.data) || '') ? p.data : '',
+        horario: /^\d{2}:\d{2}$/.test((p && p.horario) || '') ? p.horario : '00:00',
+        programa: String((p && p.programa) || '').slice(0, 80),
+        estilo: String((p && p.estilo) || '').slice(0, 40),
+        locutor: String((p && p.locutor) || '').slice(0, 80)
       }));
     } else if (k === 'fotoOff') {
       out[k] = (typeof body[k] === 'string' && body[k].startsWith('data:image/')) ? body[k] : '';
