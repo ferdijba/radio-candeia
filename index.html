@@ -113,6 +113,10 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
 .prog-row .ini{background:var(--panel2);display:grid;place-items:center;font-weight:800;color:var(--muted)}
 .pr-txt strong{display:block;font-size:16px}
 .pr-txt small{color:var(--muted);font-size:13px}
+.ouvintes{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);min-height:18px}
+.ouvintes::before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
+.ouvintes:empty{display:none}
+textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:13px;width:100%;resize:vertical}
 @media(max-width:860px){
   .hero{grid-template-columns:minmax(0,1fr)}
   .photo{aspect-ratio:16/11}
@@ -179,6 +183,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
       </div>
       <audio id="audio" preload="none"></audio>
       <div class="status" id="status">Carregando...</div>
+      <div class="ouvintes" id="ouvintes"></div>
     </div>
   </section>
 
@@ -190,6 +195,11 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     <div class="links">
       <a class="btn blue" id="ytCanal" href="#" target="_blank" rel="noopener" style="display:none">Abrir canal no YouTube</a>
     </div>
+  </section>
+
+  <section class="section" id="playerCaster" style="display:none">
+    <h3>Ouça ao vivo pelo player</h3>
+    <div id="casterBox"></div>
   </section>
 
   <section id="generos">
@@ -273,6 +283,14 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
         </div>
         <div style="margin-top:10px"><button class="btn alt" type="button" id="progAdd">Adicionar ao programa</button></div>
         <ul id="progAdminLista" style="padding-left:18px;margin:14px 0 0"></ul>
+      </div>
+      <div style="margin-top:18px">
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Audiência</h3>
+        <div id="audLista" class="hint" style="margin:0"></div>
+        <div style="margin-top:10px"><button class="btn alt" type="button" id="audAtualizar">Atualizar audiência</button></div>
+      </div>
+      <div style="margin-top:18px">
+        <label>Código de incorporação do player (Caster.fm, aparece quando estiver AO VIVO)<textarea id="cfgCasterEmbed" rows="4" placeholder="Cole aqui o código do Widgets do Caster.fm"></textarea></label>
       </div>
       <div style="display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap">
         <div><div class="hint" style="margin:0 0 6px">Ao vivo</div><img id="fotoAtual" class="foto-atual" alt="" style="display:none"></div>
@@ -449,6 +467,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
         playBtn.innerHTML = "&#10074;&#10074; Pausar";
         status.textContent = ativa.nome === "ao vivo" ? "Tocando ao vivo." : "Tocando: " + ativa.nome;
         $("eq").classList.add("playing");
+        iniciarPing();
       }).catch(() => { status.textContent = "Não foi possível tocar este endereço."; });
     } else {
       audio.pause();
@@ -457,6 +476,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
       playBtn.innerHTML = "&#9654; Ouvir ao vivo";
       status.textContent = "Pausado.";
       $("eq").classList.remove("playing");
+      pararPing();
     }
   };
   $("vol").oninput = e => audio.volume = parseFloat(e.target.value);
@@ -485,6 +505,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     programacao = (cfg.programacao || []).slice();
     renderLocutores();
     renderProgAdmin();
+    $("cfgCasterEmbed").value = cfg.casterEmbed || "";
     const fa = $("fotoAtual");
     if(cfg.foto){ fa.src = cfg.foto; fa.style.display = "block"; } else { fa.style.display = "none"; }
     const fo = $("fotoOffAtual");
@@ -492,6 +513,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     locutores = (cfg.locutores || []).slice();
     programacao = (cfg.programacao || []).slice();
     renderProgramacao();
+    renderCaster();
   }
 
   $("loginForm").addEventListener("submit", async (e) => {
@@ -504,6 +526,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
         senhaAtual = senha;
         $("painel").style.display = "block";
         preencherAdmin();
+        carregarAudiencia();
         $("msg").textContent = "Acesso liberado.";
       } else {
         $("painel").style.display = "none";
@@ -774,6 +797,80 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     $("msg").textContent = "Programa adicionado. Clique em Salvar e publicar.";
   };
 
+  let pingTimer = null;
+  function getSid(){
+    let s = null;
+    try { s = localStorage.getItem("candeia_sid"); } catch(e) {}
+    if(!s){
+      s = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+      try { localStorage.setItem("candeia_sid", s); } catch(e) {}
+    }
+    return s;
+  }
+  function mostrarOuvintes(n){
+    $("ouvintes").textContent = n === 1 ? "1 pessoa ouvindo agora" : n + " pessoas ouvindo agora";
+  }
+  function atualizarOuvintes(){
+    fetch("/api/ping", {cache:"no-store"}).then(r => r.json()).then(j => mostrarOuvintes(j.ouvindo)).catch(() => {});
+  }
+  function iniciarPing(){
+    pararPing();
+    const sid = getSid();
+    const envia = () => fetch("/api/ping", {
+      method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({sid: sid})
+    }).then(r => r.json()).then(j => mostrarOuvintes(j.ouvindo)).catch(() => {});
+    envia();
+    pingTimer = setInterval(envia, 30000);
+  }
+  function pararPing(){
+    if(pingTimer){ clearInterval(pingTimer); pingTimer = null; }
+  }
+  function carregarAudiencia(){
+    if(!senhaAtual) return;
+    const el = $("audLista");
+    fetch("/api/ping?stats=1", {headers:{"x-admin-password": senhaAtual}, cache:"no-store"})
+      .then(r => r.json().then(j => ({ok: r.ok, j})))
+      .then(({ok, j}) => {
+        el.innerHTML = "";
+        if(!ok){ el.textContent = j.error || "Não foi possível carregar a audiência."; return; }
+        const agora = document.createElement("div");
+        agora.textContent = "Agora: " + j.agora + (j.agora === 1 ? " ouvinte" : " ouvintes") + " no site";
+        el.appendChild(agora);
+        if(!j.dias.length){ el.appendChild(document.createTextNode("Ainda não há dados de audiência.")); return; }
+        const ul = document.createElement("ul"); ul.style.padding = "0 0 0 18px"; ul.style.margin = "8px 0 0";
+        j.dias.forEach(d => {
+          const li = document.createElement("li");
+          li.textContent = dataBR(d.dia) + ": pico de " + d.pico + (d.pico === 1 ? " ouvinte" : " ouvintes");
+          ul.appendChild(li);
+        });
+        el.appendChild(ul);
+      })
+      .catch(() => { el.textContent = "Não foi possível carregar a audiência."; });
+  }
+  function renderCaster(){
+    const pc = $("playerCaster"), box = $("casterBox");
+    if(!(cfg.live && cfg.casterEmbed)){
+      pc.style.display = "none"; box.innerHTML = ""; box.dataset.code = ""; return;
+    }
+    pc.style.display = "block";
+    if(box.dataset.code === cfg.casterEmbed) return;
+    box.innerHTML = ""; box.dataset.code = cfg.casterEmbed;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = cfg.casterEmbed;
+    const scripts = Array.from(tmp.querySelectorAll("script"));
+    scripts.forEach(s => s.remove());
+    while(tmp.firstChild) box.appendChild(tmp.firstChild);
+    scripts.forEach(s => {
+      const n = document.createElement("script");
+      if(s.src) n.src = s.src; else n.textContent = s.textContent;
+      document.body.appendChild(n);
+    });
+  }
+
+  $("audAtualizar").onclick = carregarAudiencia;
+  atualizarOuvintes();
+  setInterval(atualizarOuvintes, 60000);
+
   $("salvar").onclick = async () => {
     const body = {
       stream: $("cfgStream").value.trim(),
@@ -789,7 +886,8 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
       radios: radios,
       radio24: $("cfgRadio24").value,
       locutores: locutores,
-      programacao: programacao
+      programacao: programacao,
+      casterEmbed: $("cfgCasterEmbed").value.trim()
     };
     if(body.yt && !youtubeId(body.yt)){
       $("msg").textContent = "Link do YouTube não reconhecido. Use um link de vídeo ou de live.";
