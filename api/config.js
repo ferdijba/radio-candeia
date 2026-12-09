@@ -8,6 +8,7 @@ const DEFAULTS = {
   programa: 'Programa da tarde',
   genero: 'Variado',
   foto: '',
+  fotoOff: '',
   live: false,
   patrocinadores: [],
   radios: [],
@@ -45,6 +46,8 @@ function limpar(body) {
         slogan: String((p && p.slogan) || '').slice(0, 120),
         logo: (p && typeof p.logo === 'string' && p.logo.startsWith('data:image/') && p.logo.length <= 150000) ? p.logo : ''
       }));
+    } else if (k === 'fotoOff') {
+      out[k] = (typeof body[k] === 'string' && body[k].startsWith('data:image/')) ? body[k] : '';
     } else if (k === 'radios') {
       out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 30).map(r => ({
         nome: String((r && r.nome) || '').slice(0, 80),
