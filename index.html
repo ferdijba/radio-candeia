@@ -173,6 +173,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
       <label>Senha<input type="password" id="senha" name="senha" placeholder="digite a senha e pressione Enter"></label>
       <div style="display:flex;align-items:end"><button class="btn" type="submit" id="entrar">Entrar</button></div>
     </form>
+    <div class="msg" id="msg"></div>
     <div id="painel" style="display:none;margin-top:18px">
       <div class="grid2">
         <label>Endereço do streaming (URL)<input type="text" id="cfgStream" placeholder="https://seuservidor/candeia.mp3 ou .m3u8"></label>
@@ -190,7 +191,6 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
         <button class="btn alt" type="button" id="sair">Sair do admin</button>
       </div>
       <p class="hint">As alterações são gravadas no banco de dados e aparecem para todos os visitantes depois de salvar.</p>
-      <div class="msg" id="msg"></div>
     </div>
   </section>
 </main>
