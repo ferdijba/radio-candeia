@@ -14,7 +14,8 @@ const DEFAULTS = {
   radios: [],
   radio24: '',
   locutores: [],
-  programacao: []
+  programacao: [],
+  casterEmbed: ''
 };
 
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -65,6 +66,8 @@ function limpar(body) {
         estilo: String((p && p.estilo) || '').slice(0, 40),
         locutor: String((p && p.locutor) || '').slice(0, 80)
       }));
+    } else if (k === 'casterEmbed') {
+      out[k] = String(body[k] || '').slice(0, 3000);
     } else if (k === 'fotoOff') {
       out[k] = (typeof body[k] === 'string' && body[k].startsWith('data:image/')) ? body[k] : '';
     } else if (k === 'radios') {
