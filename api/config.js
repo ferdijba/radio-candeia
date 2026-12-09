@@ -8,10 +8,11 @@ const DEFAULTS = {
   programa: 'Programa da tarde',
   genero: 'Variado',
   foto: '',
-  live: false
+  live: false,
+  patrocinadores: []
 };
 
-const MAX_BYTES = 900 * 1024;
+const MAX_BYTES = 3 * 1024 * 1024;
 let tabelaPronta = false;
 
 async function getSql() {
@@ -36,7 +37,17 @@ function limpar(body) {
   const out = { ...DEFAULTS };
   for (const k of Object.keys(DEFAULTS)) {
     if (body[k] === undefined) continue;
-    out[k] = typeof DEFAULTS[k] === 'boolean' ? !!body[k] : String(body[k]);
+    if (k === 'patrocinadores') {
+      out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 12).map(p => ({
+        nome: String((p && p.nome) || '').slice(0, 80),
+        slogan: String((p && p.slogan) || '').slice(0, 120),
+        logo: (p && typeof p.logo === 'string' && p.logo.startsWith('data:image/') && p.logo.length <= 150000) ? p.logo : ''
+      }));
+    } else if (typeof DEFAULTS[k] === 'boolean') {
+      out[k] = !!body[k];
+    } else {
+      out[k] = String(body[k]);
+    }
   }
   return out;
 }
