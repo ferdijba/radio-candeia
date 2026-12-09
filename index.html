@@ -185,6 +185,15 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
         <label>Foto do locutor (escolha um arquivo)<input type="file" id="cfgFotoArq" accept="image/*"></label>
         <label class="check"><input type="checkbox" id="cfgLive"> Locutor está AO VIVO</label>
       </div>
+      <div style="margin-top:18px">
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Patrocinadores</h3>
+        <div class="grid2">
+          <label>Nome do anunciante<input type="text" id="patroNome" placeholder="Ex.: Padaria do Centro"></label>
+          <label>Slogan<input type="text" id="patroSlogan" placeholder="Ex.: O melhor pão da cidade"></label>
+        </div>
+        <div style="margin-top:10px"><button class="btn alt" type="button" id="patroAdd">Adicionar patrocinador</button></div>
+        <ul id="patroLista" style="padding-left:18px;margin:14px 0 0"></ul>
+      </div>
       <div style="display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap">
         <img id="fotoAtual" class="foto-atual" alt="" style="display:none">
         <button class="btn" type="button" id="salvar">Salvar e publicar</button>
@@ -201,14 +210,15 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
 <script>
 (function(){
   const GENEROS = ["Variado","Pop","MPB","Sertanejo","Forró","Rock","Samba","Pagode","Gospel","Eletrônica","Hip Hop","Jazz","Clássica","Country","Reggae","Funk"];
-  const SPONSORS = [
+  const PLACEHOLDER_ADS = [
     {nome:"Sua marca aqui", slogan:"Anuncie na Candeia"},
     {nome:"Padaria exemplo", slogan:"Pão quentinho todo dia"},
     {nome:"Loja exemplo", slogan:"Os melhores preços da região"},
     {nome:"Seu negócio", slogan:"Fale com a gente"}
   ];
-  let cfg = {stream:"", yt:"", canal:"", locutor:"Locutor a definir", programa:"Programa da tarde", genero:"Variado", foto:"", live:false};
+  let cfg = {stream:"", yt:"", canal:"", locutor:"Locutor a definir", programa:"Programa da tarde", genero:"Variado", foto:"", live:false, patrocinadores:[]};
   let senhaAtual = "";
+  let patro = [];
   let fotoNova = null;
   let hls = null;
 
@@ -231,7 +241,8 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
 
   function renderSponsors(){
     const box = $("sponsors"); box.innerHTML = "";
-    SPONSORS.forEach(s => {
+    const lista = (cfg.patrocinadores && cfg.patrocinadores.length) ? cfg.patrocinadores : PLACEHOLDER_ADS;
+    lista.forEach(s => {
       const d = document.createElement("div"); d.className = "sponsor";
       d.innerHTML = "<strong></strong><small></small>";
       d.querySelector("strong").textContent = s.nome;
@@ -355,6 +366,8 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     $("cfgPrograma").value = cfg.programa || "";
     $("cfgGenero").value = cfg.genero || "Variado";
     $("cfgLive").checked = !!cfg.live;
+    patro = (cfg.patrocinadores || []).slice();
+    renderPatro();
     const fa = $("fotoAtual");
     if(cfg.foto){ fa.src = cfg.foto; fa.style.display = "block"; } else { fa.style.display = "none"; }
   }
@@ -405,6 +418,38 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     });
   }
 
+  function renderPatro(){
+    const ul = $("patroLista"); ul.innerHTML = "";
+    if(!patro.length){
+      const li = document.createElement("li");
+      li.textContent = "Nenhum patrocinador cadastrado. Enquanto isso, o site mostra espaços de exemplo.";
+      ul.appendChild(li);
+      return;
+    }
+    patro.forEach((p, i) => {
+      const li = document.createElement("li");
+      li.style.margin = "6px 0";
+      li.textContent = p.nome + " - " + p.slogan + " ";
+      const b = document.createElement("button");
+      b.className = "btn alt";
+      b.type = "button";
+      b.textContent = "Remover";
+      b.style.padding = "4px 10px";
+      b.onclick = () => { patro.splice(i, 1); renderPatro(); };
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  $("patroAdd").onclick = () => {
+    const nome = $("patroNome").value.trim();
+    if(!nome){ $("msg").textContent = "Digite o nome do anunciante."; return; }
+    patro.push({nome:nome, slogan: $("patroSlogan").value.trim() || "Anuncie na Candeia"});
+    $("patroNome").value = ""; $("patroSlogan").value = "";
+    renderPatro();
+    $("msg").textContent = "Patrocinador adicionado. Clique em Salvar e publicar.";
+  };
+
   $("salvar").onclick = async () => {
     const body = {
       stream: $("cfgStream").value.trim(),
@@ -414,7 +459,8 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
       programa: $("cfgPrograma").value.trim() || "Programa",
       genero: $("cfgGenero").value,
       foto: fotoNova !== null ? fotoNova : cfg.foto,
-      live: $("cfgLive").checked
+      live: $("cfgLive").checked,
+      patrocinadores: patro
     };
     if(body.yt && !youtubeId(body.yt)){
       $("msg").textContent = "Link do YouTube não reconhecido. Use um link de vídeo ou de live.";
