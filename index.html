@@ -350,7 +350,12 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
   audio.volume = 0.8;
 
   // ===== ADMIN =====
-  $("toggleAdmin").onclick = () => $("admin").classList.toggle("open");
+  $("toggleAdmin").onclick = () => {
+    const adm = $("admin");
+    adm.classList.add("open");
+    adm.scrollIntoView({behavior:"smooth", block:"start"});
+    $("senha").focus();
+  };
   $("entrar").onclick = () => {
     if($("senha").value === "teste"){
       $("painel").style.display = "block";
