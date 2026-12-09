@@ -1,0 +1,73 @@
+const { neon } = require('@neondatabase/serverless');
+
+const DEFAULTS = {
+  stream: '',
+  yt: '',
+  canal: '',
+  locutor: 'Locutor a definir',
+  programa: 'Programa da tarde',
+  genero: 'Variado',
+  foto: '',
+  live: false
+};
+
+const MAX_BYTES = 900 * 1024;
+let tabelaPronta = false;
+
+async function getSql() {
+  const sql = neon(process.env.DATABASE_URL);
+  if (!tabelaPronta) {
+    await sql`CREATE TABLE IF NOT EXISTS station_config (
+      id INT PRIMARY KEY,
+      data JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`;
+    tabelaPronta = true;
+  }
+  return sql;
+}
+
+function autorizado(req) {
+  const senha = process.env.ADMIN_PASSWORD;
+  return !!senha && req.headers['x-admin-password'] === senha;
+}
+
+function limpar(body) {
+  const out = { ...DEFAULTS };
+  for (const k of Object.keys(DEFAULTS)) {
+    if (body[k] === undefined) continue;
+    out[k] = typeof DEFAULTS[k] === 'boolean' ? !!body[k] : String(body[k]);
+  }
+  return out;
+}
+
+module.exports = async (req, res) => {
+  try {
+    if (req.method === 'GET') {
+      const sql = await getSql();
+      const rows = await sql`SELECT data FROM station_config WHERE id = 1`;
+      const data = rows.length ? { ...DEFAULTS, ...rows[0].data } : DEFAULTS;
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json(data);
+    }
+
+    if (req.method === 'POST') {
+      if (!autorizado(req)) return res.status(401).json({ error: 'Senha incorreta' });
+      const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+      const data = limpar(body);
+      if (Buffer.byteLength(JSON.stringify(data), 'utf8') > MAX_BYTES) {
+        return res.status(413).json({ error: 'Foto muito grande. Use uma imagem menor.' });
+      }
+      const sql = await getSql();
+      await sql`INSERT INTO station_config (id, data, updated_at)
+        VALUES (1, ${JSON.stringify(data)}::jsonb, now())
+        ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`;
+      return res.status(200).json({ ok: true });
+    }
+
+    return res.status(405).json({ error: 'Método não permitido' });
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({ error: 'Erro no servidor. Verifique a conexão com o banco.' });
+  }
+};
