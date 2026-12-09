@@ -9,7 +9,9 @@ const DEFAULTS = {
   genero: 'Variado',
   foto: '',
   live: false,
-  patrocinadores: []
+  patrocinadores: [],
+  radios: [],
+  radio24: ''
 };
 
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -42,6 +44,11 @@ function limpar(body) {
         nome: String((p && p.nome) || '').slice(0, 80),
         slogan: String((p && p.slogan) || '').slice(0, 120),
         logo: (p && typeof p.logo === 'string' && p.logo.startsWith('data:image/') && p.logo.length <= 150000) ? p.logo : ''
+      }));
+    } else if (k === 'radios') {
+      out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 30).map(r => ({
+        nome: String((r && r.nome) || '').slice(0, 80),
+        url: String((r && r.url) || '').slice(0, 500)
       }));
     } else if (typeof DEFAULTS[k] === 'boolean') {
       out[k] = !!body[k];
