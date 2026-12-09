@@ -369,7 +369,12 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     }
   };
   $("sair").onclick = () => { $("painel").style.display = "none"; $("senha").value = ""; $("msg").textContent = "Saiu do admin."; };
-  $("aplicar").onclick = () => {
+  ["cfgStream","cfgYt","cfgCanal","cfgLocutor","cfgPrograma","cfgGenero","cfgFoto","cfgLive"].forEach(id => {
+    $(id).addEventListener("change", () => aplicarAdmin());
+    $(id).addEventListener("blur", () => aplicarAdmin());
+  });
+  $("aplicar").onclick = aplicarAdmin;
+  function aplicarAdmin(){
     cfg.stream = $("cfgStream").value.trim();
     cfg.yt = $("cfgYt").value.trim();
     cfg.canal = $("cfgCanal").value.trim();
@@ -382,7 +387,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     else $("msg").textContent = "Mudanças aplicadas nesta sessão.";
     if(cfg.stream && status.textContent.indexOf("não") !== -1) status.textContent = "Pronto para tocar. Clique em Ouvir ao vivo.";
     applyUI();
-  };
+  }
 
   renderSponsors();
   applyUI();
