@@ -94,6 +94,25 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
 .hint{font-size:12px;color:var(--muted);margin-top:8px}
 .msg{font-size:14px;color:var(--gold);min-height:20px;margin-top:10px}
 .foto-atual{width:90px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cal-head strong{text-transform:uppercase;letter-spacing:2px;font-size:15px}
+.cal-head .btn{padding:6px 16px;font-size:18px;line-height:1}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-wd{font-size:11px;color:var(--muted);text-align:center;letter-spacing:1px;text-transform:uppercase;padding:4px 0}
+.cal-day{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 0;color:var(--ink);cursor:pointer;font:inherit;font-size:14px}
+.cal-day:hover{border-color:var(--gold)}
+.cal-day.hoje{border-color:var(--gold);color:var(--gold);font-weight:800}
+.cal-day.sel{background:var(--red);border-color:var(--red);color:#fff}
+.cal-day .pt{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.cal-day.sel .pt{background:#fff}
+.cal-dia{margin:18px 0 6px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:800}
+.prog-row{display:grid;grid-template-columns:64px 56px minmax(0,1fr);gap:14px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--line);border-radius:10px}
+.prog-row.agora{background:rgba(34,197,94,.08);box-shadow:inset 3px 0 0 #22c55e}
+.pr-hora{color:var(--gold);font-weight:700}
+.prog-row img,.prog-row .ini{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+.prog-row .ini{background:var(--panel2);display:grid;place-items:center;font-weight:800;color:var(--muted)}
+.pr-txt strong{display:block;font-size:16px}
+.pr-txt small{color:var(--muted);font-size:13px}
 @media(max-width:860px){
   .hero{grid-template-columns:minmax(0,1fr)}
   .photo{aspect-ratio:16/11}
@@ -115,6 +134,10 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
   table{display:block;overflow-x:auto;white-space:nowrap}
   .sponsor{min-width:200px}
   footer{padding:22px 14px}
+  .prog-row{grid-template-columns:52px 44px minmax(0,1fr);gap:10px;padding:10px 6px}
+  .prog-row img,.prog-row .ini{width:44px;height:44px}
+  .cal-grid{gap:4px}
+  .cal-day{padding:7px 0;font-size:13px}
 }
 </style>
 </head>
@@ -175,16 +198,11 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
   </section>
 
   <section class="section" id="programacao">
-    <h3>Programação de hoje (exemplo)</h3>
-    <table>
-      <tr><th>Horário</th><th>Programa</th><th>Estilo</th></tr>
-      <tr><td class="time">06:00</td><td>Bom dia Candeia</td><td>Pop e MPB</td></tr>
-      <tr><td class="time">10:00</td><td>Sertão no Ar</td><td>Sertanejo e Forró</td></tr>
-      <tr><td class="time">14:00</td><td>Programa da tarde</td><td>Variado</td></tr>
-      <tr><td class="time">18:00</td><td>Rock em Casa</td><td>Rock e Classic Rock</td></tr>
-      <tr><td class="time">21:00</td><td>Noite Samba</td><td>Samba e Pagode</td></tr>
-      <tr><td class="time">23:00</td><td>Madrugada Eletrônica</td><td>Eletrônica e Hip Hop</td></tr>
-    </table>
+    <h3>Programação</h3>
+    <div class="cal-head"><button class="btn alt" type="button" id="calPrev">&#8249;</button><strong id="calMes"></strong><button class="btn alt" type="button" id="calNext">&#8250;</button></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-dia" id="calDia"></div>
+    <div id="progLista"></div>
   </section>
 
   <section id="anuncie">
@@ -233,6 +251,29 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
         <ul id="radioLista" style="padding-left:18px;margin:14px 0 0"></ul>
         <label style="margin-top:14px">Rádio que toca quando estiver offline<select id="cfgRadio24"></select></label>
       </div>
+      <div style="margin-top:18px">
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Locutores</h3>
+        <div class="grid2">
+          <label>Nome do locutor<input type="text" id="locNome" placeholder="Ex.: Kako Bromer"></label>
+          <label>Foto do locutor<input type="file" id="locFotoArq" accept="image/*"></label>
+        </div>
+        <div style="margin-top:10px"><button class="btn alt" type="button" id="locAdd">Adicionar locutor</button></div>
+        <ul id="locLista" style="padding-left:18px;margin:14px 0 0"></ul>
+      </div>
+      <div style="margin-top:18px">
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Programação</h3>
+        <div class="grid2">
+          <label>Tipo<select id="progTipo"><option value="diaria">Diária (todo dia)</option><option value="semanal">Semanal (dia da semana)</option><option value="data">Data específica (calendário)</option></select></label>
+          <label>Dia da semana<select id="progDiaSemana"></select></label>
+          <label>Data<input type="date" id="progData"></label>
+          <label>Horário<input type="time" id="progHora"></label>
+          <label>Nome do programa<input type="text" id="progPrograma" placeholder="Ex.: Bom dia Candeia"></label>
+          <label>Estilo<select id="progEstilo"></select></label>
+          <label>Locutor<select id="progLocutor"></select></label>
+        </div>
+        <div style="margin-top:10px"><button class="btn alt" type="button" id="progAdd">Adicionar ao programa</button></div>
+        <ul id="progAdminLista" style="padding-left:18px;margin:14px 0 0"></ul>
+      </div>
       <div style="display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap">
         <div><div class="hint" style="margin:0 0 6px">Ao vivo</div><img id="fotoAtual" class="foto-atual" alt="" style="display:none"></div>
         <div><div class="hint" style="margin:0 0 6px">Fora do ar</div><img id="fotoOffAtual" class="foto-atual" alt="" style="display:none"></div>
@@ -263,6 +304,14 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
   let radios = [];
   let fotoNova = null;
   let fotoOffNova = null;
+  let locutores = [];
+  let locFotoNova = null;
+  let programacao = [];
+  const DIAS = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+  const DIAS_LONGO = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+  const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  let calMes = new Date(); calMes.setDate(1);
+  let calSel = new Date();
   let hls = null;
 
   function urlAtiva(){
@@ -432,10 +481,17 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     renderPatro();
     radios = (cfg.radios || []).slice();
     renderRadios();
+    locutores = (cfg.locutores || []).slice();
+    programacao = (cfg.programacao || []).slice();
+    renderLocutores();
+    renderProgAdmin();
     const fa = $("fotoAtual");
     if(cfg.foto){ fa.src = cfg.foto; fa.style.display = "block"; } else { fa.style.display = "none"; }
     const fo = $("fotoOffAtual");
     if(cfg.fotoOff){ fo.src = cfg.fotoOff; fo.style.display = "block"; } else { fo.style.display = "none"; }
+    locutores = (cfg.locutores || []).slice();
+    programacao = (cfg.programacao || []).slice();
+    renderProgramacao();
   }
 
   $("loginForm").addEventListener("submit", async (e) => {
@@ -568,6 +624,156 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
     $("msg").textContent = "Rádio adicionada. Clique em Salvar e publicar.";
   };
 
+  function isoDia(d){
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function toMin(h){ const p = h.split(":").map(Number); return p[0] * 60 + p[1]; }
+  function dataBR(iso){ const p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+  function iniciais(nome){ const p = nome.trim().split(/\s+/); return (p[0][0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
+  function locPorNome(n){ return locutores.find(l => l.nome === n) || null; }
+  function descrProg(p){
+    if(p.tipo === "diaria") return "todo dia";
+    if(p.tipo === "semanal") return DIAS_LONGO[Number(p.diaSemana)] + " (semanal)";
+    return dataBR(p.data);
+  }
+  function programasDoDia(d){
+    const iso = isoDia(d), w = d.getDay();
+    return programacao.filter(p =>
+      p.tipo === "diaria" ||
+      (p.tipo === "semanal" && Number(p.diaSemana) === w) ||
+      (p.tipo === "data" && p.data === iso)
+    ).sort((a, b) => a.horario.localeCompare(b.horario));
+  }
+
+  function renderProgramacao(){
+    const hoje = new Date(), hojeIso = isoDia(hoje), selIso = isoDia(calSel);
+    const ano = calMes.getFullYear(), mes = calMes.getMonth();
+    $("calMes").textContent = MESES[mes] + " " + ano;
+    const grid = $("calGrid"); grid.innerHTML = "";
+    DIAS.forEach(d => { const w = document.createElement("div"); w.className = "cal-wd"; w.textContent = d; grid.appendChild(w); });
+    for(let i = 0; i < new Date(ano, mes, 1).getDay(); i++) grid.appendChild(document.createElement("div"));
+    const total = new Date(ano, mes + 1, 0).getDate();
+    for(let dia = 1; dia <= total; dia++){
+      const d = new Date(ano, mes, dia);
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "cal-day"; b.textContent = dia;
+      if(isoDia(d) === hojeIso) b.classList.add("hoje");
+      if(isoDia(d) === selIso) b.classList.add("sel");
+      if(programasDoDia(d).length){ const pt = document.createElement("span"); pt.className = "pt"; b.appendChild(pt); }
+      b.onclick = () => { calSel = d; renderProgramacao(); };
+      grid.appendChild(b);
+    }
+    $("calDia").textContent = DIAS_LONGO[calSel.getDay()] + ", " + calSel.getDate() + " de " + MESES[calSel.getMonth()].toLowerCase() + (selIso === hojeIso ? " · hoje" : "");
+
+    const lista = $("progLista"); lista.innerHTML = "";
+    const itens = programasDoDia(calSel);
+    if(!itens.length){
+      const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nenhum programa cadastrado para este dia.";
+      lista.appendChild(p); return;
+    }
+    const agoraMin = hoje.getHours() * 60 + hoje.getMinutes();
+    itens.forEach((p, i) => {
+      const ini = toMin(p.horario);
+      const fim = itens[i + 1] ? toMin(itens[i + 1].horario) : 24 * 60;
+      const noAr = selIso === hojeIso && agoraMin >= ini && agoraMin < fim;
+      const row = document.createElement("div");
+      row.className = "prog-row" + (noAr ? " agora" : "");
+      const hora = document.createElement("div"); hora.className = "pr-hora"; hora.textContent = p.horario;
+      const loc = locPorNome(p.locutor);
+      let foto;
+      if(loc && loc.foto){ foto = document.createElement("img"); foto.src = loc.foto; foto.alt = loc.nome; }
+      else { foto = document.createElement("div"); foto.className = "ini"; foto.textContent = loc ? iniciais(loc.nome) : "♪"; }
+      const txt = document.createElement("div"); txt.className = "pr-txt";
+      const t = document.createElement("strong"); t.textContent = p.programa;
+      if(noAr){ const tag = document.createElement("span"); tag.className = "badge"; tag.style.marginLeft = "8px"; tag.textContent = "No ar"; t.appendChild(tag); }
+      const s = document.createElement("small"); s.textContent = [p.estilo, p.locutor].filter(Boolean).join(" · ");
+      txt.appendChild(t); txt.appendChild(s);
+      row.appendChild(hora); row.appendChild(foto); row.appendChild(txt);
+      lista.appendChild(row);
+    });
+  }
+
+  function renderLocutores(){
+    const ul = $("locLista"); ul.innerHTML = "";
+    locutores.forEach((l, i) => {
+      const li = document.createElement("li"); li.style.margin = "6px 0";
+      li.appendChild(document.createTextNode(l.nome + (l.foto ? " (com foto)" : " (sem foto)") + " "));
+      const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover"; b.style.padding = "4px 10px";
+      b.onclick = () => { locutores.splice(i, 1); renderLocutores(); };
+      li.appendChild(b); ul.appendChild(li);
+    });
+    const sel = $("progLocutor"); const atual = sel.value; sel.innerHTML = "";
+    const vazio = document.createElement("option"); vazio.value = ""; vazio.textContent = "(sem locutor)"; sel.appendChild(vazio);
+    locutores.forEach(l => { const o = document.createElement("option"); o.value = l.nome; o.textContent = l.nome; sel.appendChild(o); });
+    sel.value = atual || "";
+  }
+
+  function renderProgAdmin(){
+    const ul = $("progAdminLista"); ul.innerHTML = "";
+    programacao.forEach((p, i) => {
+      const li = document.createElement("li"); li.style.margin = "6px 0";
+      li.appendChild(document.createTextNode(p.horario + " · " + p.programa + " · " + (p.estilo || "") + " · " + (p.locutor || "sem locutor") + " · " + descrProg(p) + " "));
+      const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover"; b.style.padding = "4px 10px";
+      b.onclick = () => { programacao.splice(i, 1); renderProgAdmin(); };
+      li.appendChild(b); ul.appendChild(li);
+    });
+    const se = $("progEstilo"); const atual = se.value; se.innerHTML = "";
+    GENEROS.forEach(g => { const o = document.createElement("option"); o.value = g; o.textContent = g; se.appendChild(o); });
+    se.value = atual || "Variado";
+  }
+
+  function ajustarCamposProg(){
+    const t = $("progTipo").value;
+    $("progDiaSemana").parentElement.style.display = t === "semanal" ? "grid" : "none";
+    $("progData").parentElement.style.display = t === "data" ? "grid" : "none";
+  }
+  DIAS_LONGO.forEach((d, i) => { const o = document.createElement("option"); o.value = i; o.textContent = d; $("progDiaSemana").appendChild(o); });
+  $("progTipo").addEventListener("change", ajustarCamposProg);
+  ajustarCamposProg();
+
+  $("calPrev").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() - 1, 1); renderProgramacao(); };
+  $("calNext").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + 1, 1); renderProgramacao(); };
+  setInterval(() => renderProgramacao(), 60000);
+
+  $("locFotoArq").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    locFotoNova = await reduzirImagem(file, 300, "image/jpeg");
+    $("msg").textContent = "Foto do locutor pronta. Clique em Adicionar locutor e depois em Salvar e publicar.";
+  });
+
+  $("locAdd").onclick = () => {
+    const nome = $("locNome").value.trim();
+    if(!nome){ $("msg").textContent = "Informe o nome do locutor."; return; }
+    if(locutores.some(l => l.nome === nome)){ $("msg").textContent = "Já existe um locutor com esse nome."; return; }
+    locutores.push({nome: nome, foto: locFotoNova || ""});
+    locFotoNova = null; $("locNome").value = ""; $("locFotoArq").value = "";
+    renderLocutores();
+    $("msg").textContent = "Locutor adicionado. Clique em Salvar e publicar.";
+  };
+
+  $("progAdd").onclick = () => {
+    const tipo = $("progTipo").value;
+    const horario = $("progHora").value;
+    const programa = $("progPrograma").value.trim();
+    if(!horario || !programa){ $("msg").textContent = "Informe o horário e o nome do programa."; return; }
+    if(tipo === "data" && !$("progData").value){ $("msg").textContent = "Escolha a data do programa."; return; }
+    programacao.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      tipo: tipo,
+      diaSemana: Number($("progDiaSemana").value),
+      data: $("progData").value,
+      horario: horario,
+      programa: programa,
+      estilo: $("progEstilo").value,
+      locutor: $("progLocutor").value
+    });
+    $("progPrograma").value = "";
+    renderProgAdmin();
+    renderProgramacao();
+    $("msg").textContent = "Programa adicionado. Clique em Salvar e publicar.";
+  };
+
   $("salvar").onclick = async () => {
     const body = {
       stream: $("cfgStream").value.trim(),
@@ -581,7 +787,9 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
       live: $("cfgLive").checked,
       patrocinadores: patro,
       radios: radios,
-      radio24: $("cfgRadio24").value
+      radio24: $("cfgRadio24").value,
+      locutores: locutores,
+      programacao: programacao
     };
     if(body.yt && !youtubeId(body.yt)){
       $("msg").textContent = "Link do YouTube não reconhecido. Use um link de vídeo ou de live.";
@@ -612,7 +820,7 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
   };
 
   $("sair").onclick = () => {
-    senhaAtual = ""; fotoNova = null; fotoOffNova = null;
+    senhaAtual = ""; fotoNova = null; fotoOffNova = null; locFotoNova = null;
     $("painel").style.display = "none";
     $("senha").value = "";
     $("msg").textContent = "Você saiu do painel.";
