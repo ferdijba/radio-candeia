@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rádio Candeia - Web Rádio 24h</title>
-<meta name="description" content="Rádio Candeia: web rádio 24 horas com música de todos os estilos, locutor ao vivo e transmissão pelo YouTube.">
+<title>Rádio Metamorfose Web - Web Rádio 24h</title>
+<meta name="description" content="Rádio Metamorfose Web: web rádio 24 horas com música de todos os estilos, locutor ao vivo e transmissão pelo YouTube.">
 <style>
 :root{
   --bg:#0b0b10; --panel:#15151d; --panel2:#1d1d28; --line:#2a2a38;
@@ -151,7 +151,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
   <div class="brand">
     <div class="mark">C</div>
     <div>
-      <h1>Rádio <em>Candeia</em></h1>
+      <h1>Rádio <em>Metamorfose Web</em></h1>
       <small>WEB RÁDIO · 24 HORAS · TODOS OS ESTILOS</small>
     </div>
   </div>
@@ -229,7 +229,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
     <div class="msg" id="msg"></div>
     <div id="painel" style="display:none;margin-top:18px">
       <div class="grid2">
-        <label>Endereço do streaming (URL)<input type="text" id="cfgStream" placeholder="https://seuservidor/candeia.mp3 ou .m3u8"></label>
+        <label>Endereço do streaming (URL)<input type="text" id="cfgStream" placeholder="https://seuservidor/metamorfose.mp3 ou .m3u8"></label>
         <label>Link da transmissão no YouTube<input type="text" id="cfgYt" placeholder="https://youtube.com/watch?v=... ou /live/..."></label>
         <label>Canal do locutor no YouTube<input type="text" id="cfgCanal" placeholder="https://youtube.com/@seucanal"></label>
         <label>Nome do locutor<input type="text" id="cfgLocutor"></label>
@@ -277,7 +277,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
           <label>Dia da semana<select id="progDiaSemana"></select></label>
           <label>Data<input type="date" id="progData"></label>
           <label>Horário<input type="time" id="progHora"></label>
-          <label>Nome do programa<input type="text" id="progPrograma" placeholder="Ex.: Bom dia Candeia"></label>
+          <label>Nome do programa<input type="text" id="progPrograma" placeholder="Ex.: Bom dia Metamorfose"></label>
           <label>Estilo<select id="progEstilo"></select></label>
           <label>Locutor<select id="progLocutor"></select></label>
         </div>
@@ -303,14 +303,14 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
   </section>
 </main>
 
-<footer>Rádio Candeia · Web rádio 24 horas</footer>
+<footer>Rádio Metamorfose Web · Web rádio 24 horas</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script>
 (function(){
   const GENEROS = ["Variado","Pop","MPB","Sertanejo","Forró","Rock","Samba","Pagode","Gospel","Eletrônica","Hip Hop","Jazz","Clássica","Country","Reggae","Funk"];
   const PLACEHOLDER_ADS = [
-    {nome:"Sua marca aqui", slogan:"Anuncie na Candeia"},
+    {nome:"Sua marca aqui", slogan:"Anuncie na Metamorfose"},
     {nome:"Padaria exemplo", slogan:"Pão quentinho todo dia"},
     {nome:"Loja exemplo", slogan:"Os melhores preços da região"},
     {nome:"Seu negócio", slogan:"Fale com a gente"}
@@ -614,7 +614,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
   $("patroAdd").onclick = () => {
     const nome = $("patroNome").value.trim();
     if(!nome){ $("msg").textContent = "Digite o nome do anunciante."; return; }
-    patro.push({nome:nome, slogan: $("patroSlogan").value.trim() || "Anuncie na Candeia", logo: patroLogoNova || ""});
+    patro.push({nome:nome, slogan: $("patroSlogan").value.trim() || "Anuncie na Metamorfose", logo: patroLogoNova || ""});
     $("patroNome").value = ""; $("patroSlogan").value = "";
     patroLogoNova = null; $("patroLogoArq").value = "";
     renderPatro();
@@ -804,10 +804,10 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
   let pingTimer = null;
   function getSid(){
     let s = null;
-    try { s = localStorage.getItem("candeia_sid"); } catch(e) {}
+    try { s = localStorage.getItem("metamorfose_sid"); } catch(e) {}
     if(!s){
       s = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
-      try { localStorage.setItem("candeia_sid", s); } catch(e) {}
+      try { localStorage.setItem("metamorfose_sid", s); } catch(e) {}
     }
     return s;
   }
