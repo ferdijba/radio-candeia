@@ -483,6 +483,28 @@ body.recolhido .side .grupo summary::after{display:none}
         <label style="margin-top:14px">Rádio que toca quando estiver offline<select id="cfgRadio24"></select></label>
       </div>
       <div style="margin-top:18px">
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Programação de rádios externas (fora do ar)</h3>
+        <div class="hint">Sem transmissão ao vivo, o site toca a rádio do horário atual. Fora de todas as faixas, toca a rádio padrão 24 horas.</div>
+        <div class="grid2" style="margin-top:12px">
+          <label>Rádio<input type="text" id="rgNome" list="radioOpcoes" autocomplete="off" placeholder="Ex.: Atlântida"></label>
+          <label>Endereço de transmissão (URL)<input type="text" id="rgUrl" placeholder="https://.../stream.mp3 ou .m3u8"></label>
+          <label>Início<input type="time" id="rgInicio" value="12:00"></label>
+          <label>Término<input type="time" id="rgFim" value="15:00"></label>
+        </div>
+        <datalist id="radioOpcoes"></datalist>
+        <div class="dias" style="margin-top:12px">
+          <label class="check"><input type="checkbox" class="rg-dia" value="1" checked> Seg</label>
+          <label class="check"><input type="checkbox" class="rg-dia" value="2" checked> Ter</label>
+          <label class="check"><input type="checkbox" class="rg-dia" value="3" checked> Qua</label>
+          <label class="check"><input type="checkbox" class="rg-dia" value="4" checked> Qui</label>
+          <label class="check"><input type="checkbox" class="rg-dia" value="5" checked> Sex</label>
+          <label class="check"><input type="checkbox" class="rg-dia" value="6" checked> Sáb</label>
+          <label class="check"><input type="checkbox" class="rg-dia" value="0" checked> Dom</label>
+        </div>
+        <div style="margin-top:10px"><button class="btn alt" type="button" id="rgAdd">Adicionar faixa</button></div>
+        <ul id="rgLista" style="padding-left:18px;margin:14px 0 0"></ul>
+      </div>
+      <div style="margin-top:18px">
         <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Cadastro de locutores</h3>
         <div class="grid2">
           <label>Nome do locutor<input type="text" id="locNome" placeholder="Ex.: Kako Bromer"></label>
@@ -635,11 +657,52 @@ body.recolhido .side .grupo summary::after{display:none}
   let calSel = new Date();
   let hls = null;
 
-  function urlAtiva(){
-    if(cfg.live && cfg.stream) return {url: cfg.stream, nome: "ao vivo"};
-    const r = (cfg.radios || []).find(x => x.nome === cfg.radio24);
-    return r ? {url: r.url, nome: r.nome} : null;
+  // Horário de Brasília, independente do fuso de quem está ouvindo
+  function agoraSP(){
+    return new Date(new Date().toLocaleString("en-US", {timeZone: "America/Sao_Paulo"}));
   }
+  function minutosDe(hm){
+    const [h, m] = String(hm || "0:0").split(":").map(Number);
+    return (h || 0) * 60 + (m || 0);
+  }
+  // Faixa de rádio externa que está no ar agora (ou null)
+  function faixaAgora(){
+    const d = agoraSP(), dia = d.getDay(), min = d.getHours() * 60 + d.getMinutes();
+    return (cfg.radioGrade || []).find(g => {
+      if(!g.url || !(g.dias || []).includes(dia)) return false;
+      const a = minutosDe(g.inicio), b = minutosDe(g.fim);
+      return a <= b ? (min >= a && min < b) : (min >= a || min < b);
+    }) || null;
+  }
+  // Prioridade: transmissão ao vivo própria > faixa de rádio externa do horário > rádio padrão 24 horas
+  function urlAtiva(){
+    if(cfg.live && cfg.stream) return {url: cfg.stream, nome: "ao vivo", externa: false};
+    const f = faixaAgora();
+    if(f) return {url: f.url, nome: f.nome || "rádio parceira", externa: true};
+    const r = (cfg.radios || []).find(x => x.nome === cfg.radio24);
+    return r ? {url: r.url, nome: r.nome, externa: true} : null;
+  }
+  function carregarFonte(url){
+    if(hls){ hls.destroy(); hls = null; }
+    if(/\.m3u8(\?|$)/i.test(url) && window.Hls && Hls.isSupported()){
+      hls = new Hls();
+      hls.loadSource(url);
+      hls.attachMedia(audio);
+    } else {
+      audio.src = url;
+    }
+    audio.dataset.fonte = url;
+  }
+  // A cada 30 segundos, se a faixa do horário mudou enquanto a rádio toca, troca de fonte
+  setInterval(() => {
+    if(audio.paused) return;
+    const a = urlAtiva();
+    if(!a || a.url === audio.dataset.fonte) return;
+    carregarFonte(a.url);
+    audio.play().catch(() => {});
+    status.textContent = a.nome === "ao vivo" ? "Tocando ao vivo." : "Tocando: " + a.nome;
+    atualizarNoAr();
+  }, 30000);
 
   const $ = id => document.getElementById(id);
   const audio = $("audio"), playBtn = $("playBtn"), status = $("status");
@@ -947,15 +1010,7 @@ body.recolhido .side .grupo summary::after{display:none}
     if(!ativa){ status.textContent = "Nenhuma transmissão configurada para tocar agora."; return; }
     const streamAgora = ativa.url;
     if(audio.paused){
-      const isHls = /\.m3u8(\?|$)/i.test(streamAgora);
-      if(isHls && window.Hls && Hls.isSupported()){
-        if(hls) hls.destroy();
-        hls = new Hls();
-        hls.loadSource(streamAgora);
-        hls.attachMedia(audio);
-      } else {
-        audio.src = streamAgora;
-      }
+      carregarFonte(streamAgora);
       audio.play().then(() => {
         playBtn.innerHTML = "&#10074;&#10074; Pausar";
         status.textContent = ativa.nome === "ao vivo" ? "Tocando ao vivo." : "Tocando: " + ativa.nome;
@@ -1011,6 +1066,8 @@ body.recolhido .side .grupo summary::after{display:none}
     patro = (cfg.patrocinadores || []).slice();
     renderPatro();
     radios = (cfg.radios || []).slice();
+    radioGrade = (cfg.radioGrade || []).slice();
+    renderRadioGrade();
     renderRadios();
     locutores = (cfg.locutores || []).slice();
     programacao = (cfg.programacao || []).slice();
@@ -1143,14 +1200,52 @@ body.recolhido .side .grupo summary::after{display:none}
     sel.value = cfg.radio24 || "";
   }
 
+  // Programação de rádios externas por horário
+  let radioGrade = [];
+  const DIAS_CURTOS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  function resumoDiasRg(dias){
+    if(dias.length === 7) return "todos os dias";
+    return dias.slice().sort((a, b) => a - b).map(d => DIAS_CURTOS[d]).join(", ");
+  }
+  function renderRadioGrade(){
+    const ul = $("rgLista"); ul.innerHTML = "";
+    radioGrade.forEach((g, i) => {
+      const li = document.createElement("li"); li.style.margin = "6px 0";
+      li.appendChild(document.createTextNode(g.nome + " · " + g.inicio + " às " + g.fim + " · " + resumoDiasRg(g.dias || []) + " "));
+      const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover";
+      b.onclick = () => { radioGrade.splice(i, 1); renderRadioGrade(); };
+      li.appendChild(b); ul.appendChild(li);
+    });
+    const dl = $("radioOpcoes"); dl.innerHTML = "";
+    radios.forEach(r => { const o = document.createElement("option"); o.value = r.nome; dl.appendChild(o); });
+  }
+  $("rgAdd").onclick = () => {
+    const nome = $("rgNome").value.trim();
+    const url = $("rgUrl").value.trim();
+    const inicio = $("rgInicio").value, fim = $("rgFim").value;
+    const dias = Array.from(document.querySelectorAll(".rg-dia")).filter(c => c.checked).map(c => Number(c.value));
+    if(!nome || !url){ $("msg").textContent = "Informe o nome da rádio e o endereço."; return; }
+    if(!inicio || !fim){ $("msg").textContent = "Informe o horário de início e de término."; return; }
+    if(!dias.length){ $("msg").textContent = "Marque pelo menos um dia da semana."; return; }
+    radioGrade.push({nome: nome, url: url, dias: dias, inicio: inicio, fim: fim});
+    $("rgNome").value = ""; $("rgUrl").value = "";
+    renderRadioGrade();
+    $("msg").textContent = "Faixa adicionada. Clique em Salvar e publicar.";
+  };
+
   $("radioAdd").onclick = () => {
     const nome = $("radioNome").value.trim();
     const url = $("radioUrl").value.trim();
     if(!nome || !url){ $("msg").textContent = "Informe o nome e o endereço da rádio."; return; }
-    radios.push({nome:nome, url:url});
+    // Mesmo nome: atualiza o endereço da rádio existente, em vez de criar outra com o mesmo nome
+    const existente = radios.find(r => r.nome === nome);
+    if(existente) existente.url = url; else radios.push({nome:nome, url:url});
     $("radioNome").value = ""; $("radioUrl").value = "";
     renderRadios();
-    $("msg").textContent = "Rádio adicionada. Clique em Salvar e publicar.";
+    // A rádio recém-adicionada passa a ser a que toca quando estiver fora do ar
+    cfg.radio24 = nome;
+    $("cfgRadio24").value = nome;
+    $("msg").textContent = "Rádio \"" + nome + "\" é a que toca quando estiver fora do ar. Clique em Salvar e publicar.";
   };
 
   function isoDia(d){
@@ -1162,6 +1257,9 @@ body.recolhido .side .grupo summary::after{display:none}
   function locPorNome(n){ return locutores.find(l => l.nome === n) || null; }
   // Programa, locutor e foto: vêm da programação quando há um programa no ar; senão, do cadastro manual
   function dadosNoAr(){
+    // Fora do ar com faixa de rádio externa no horário: mostra a rádio que está tocando
+    const fx = !cfg.live ? faixaAgora() : null;
+    if(fx) return {programa: fx.nome || "Rádio parceira", estilo: "", locutor: "", foto: "", externa: true};
     const p = programaAgora();
     // Sem programa na grade, quem fica no ar é o DJ padrão (se houver um marcado)
     // Sem programa: usa o locutor escrito no campo de cima (se estiver no cadastro); senão, o DJ padrão
@@ -1177,7 +1275,7 @@ body.recolhido .side .grupo summary::after{display:none}
   function atualizarNoAr(){
     const d = dadosNoAr();
     $("programa").textContent = d.programa || "Programa";
-    $("locutor").textContent = "Com " + (d.locutor || "o locutor a definir");
+    $("locutor").textContent = d.externa ? "Transmissão de rádio parceira" : "Com " + (d.locutor || "o locutor a definir");
     $("genero").textContent = d.estilo || cfg.genero || "";
     renderPhoto();
     renderRedes();
@@ -1675,6 +1773,7 @@ body.recolhido .side .grupo summary::after{display:none}
       patrocinadores: patro,
       radios: radios,
       radio24: $("cfgRadio24").value,
+      radioGrade: radioGrade,
       locutores: locutores,
       programacao: programacao,
       estilos: estilosEdit,
