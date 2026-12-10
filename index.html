@@ -481,6 +481,7 @@ body.recolhido .side .grupo summary::after{display:none}
           <label>X (Twitter)<input type="text" id="locX" placeholder="https://x.com/seuperfil"></label>
           <label>Facebook<input type="text" id="locFacebook" placeholder="https://facebook.com/seuperfil"></label>
           <label>TikTok<input type="text" id="locTiktok" placeholder="https://tiktok.com/@seuperfil"></label>
+          <label class="check"><input type="checkbox" id="locPadrao"> DJ padrão (fica no ar quando não há programa na grade)</label>
         </div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn alt" type="button" id="locAdd">Adicionar locutor</button>
@@ -1157,11 +1158,13 @@ body.recolhido .side .grupo summary::after{display:none}
   // Programa, locutor e foto: vêm da programação quando há um programa no ar; senão, do cadastro manual
   function dadosNoAr(){
     const p = programaAgora();
-    const loc = p && p.locutor ? locPorNome(p.locutor) : null;
+    // Sem programa na grade, quem fica no ar é o DJ padrão (se houver um marcado)
+    const dj = p ? null : (locutores.find(l => l.padrao) || null);
+    const loc = p ? (p.locutor ? locPorNome(p.locutor) : null) : dj;
     return {
       programa: p ? p.programa : cfg.programa,
       estilo: p ? (p.estilo || "") : (cfg.genero || ""),
-      locutor: p ? (p.locutor || "") : cfg.locutor,
+      locutor: p ? (p.locutor || "") : (dj ? dj.nome : cfg.locutor),
       foto: p && p.mostrar === "logo" && p.logo ? p.logo : (loc && loc.foto ? loc.foto : "")
     };
   }
@@ -1279,7 +1282,7 @@ body.recolhido .side .grupo summary::after{display:none}
     const ul = $("locLista"); ul.innerHTML = "";
     locutores.forEach((l, i) => {
       const li = document.createElement("li"); li.style.margin = "6px 0";
-      li.appendChild(document.createTextNode(l.nome + (l.foto ? " (com foto)" : " (sem foto)") + " "));
+      li.appendChild(document.createTextNode(l.nome + (l.foto ? " (com foto)" : " (sem foto)") + (l.padrao ? " · DJ padrão" : "") + " "));
       const e = document.createElement("button"); e.className = "btn alt"; e.type = "button"; e.textContent = "Editar"; e.style.padding = "4px 10px"; e.style.marginRight = "6px";
       e.onclick = () => editarLocutor(i);
       const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover"; b.style.padding = "4px 10px";
@@ -1414,6 +1417,7 @@ body.recolhido .side .grupo summary::after{display:none}
   function limparFormLoc(){
     locEditIdx = -1; locFotoNova = null;
     ["locNome", "locFotoArq", "locYoutube", "locInstagram", "locX", "locFacebook", "locTiktok"].forEach(id => $(id).value = "");
+    $("locPadrao").checked = false;
     $("locAdd").textContent = "Adicionar locutor";
     $("locCancelar").style.display = "none";
   }
