@@ -63,7 +63,7 @@ function lerFeed(xml, url) {
 async function buscaFeed(url) {
   try {
     const r = await fetch(url, {
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(4500),
       headers: { 'User-Agent': 'RadioMetamorfoseWeb/1.0 (leitor de feeds)' }
     });
     if (!r.ok) return [];
@@ -103,7 +103,10 @@ module.exports = async (req, res) => {
     const chave = feeds.join('\n');
     if (chave !== cache.chave || agora - cache.t > TEMPO) {
       const partes = await Promise.all(feeds.map(buscaFeed));
-      cache = { chave, t: agora, itens: partes.flat() };
+      const novos = partes.flat();
+      // Se todos os feeds falharam, mantém as últimas notícias que deram certo
+      if (novos.length || !cache.itens.length) cache = { chave, t: agora, itens: novos };
+      else cache = { ...cache, chave, t: agora };
     }
 
     // Junta manuais e feeds, tira repetidos pelo link e ordena do mais novo ao mais antigo
