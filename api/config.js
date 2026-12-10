@@ -25,7 +25,10 @@ const DEFAULTS = {
   estilos: ['Variado','Pop','MPB','Sertanejo','Forró','Rock','Samba','Pagode','Gospel','Eletrônica','Hip Hop','Jazz','Clássica','Country','Reggae','Funk'],
   noticias: [],
   exibirNoticias: true,
-  exibirAnuncios: true
+  exibirAnuncios: true,
+  noticiasColunas: 4,
+  noticiasQtd: 8,
+  noticiasQtdCel: 4
 };
 
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -106,6 +109,8 @@ function limpar(body) {
         nome: String((r && r.nome) || '').slice(0, 80),
         url: String((r && r.url) || '').slice(0, 500)
       }));
+    } else if (typeof DEFAULTS[k] === 'number') {
+      out[k] = Math.min(20, Math.max(1, parseInt(body[k], 10) || DEFAULTS[k]));
     } else if (typeof DEFAULTS[k] === 'boolean') {
       out[k] = !!body[k];
     } else {
