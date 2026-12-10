@@ -116,6 +116,8 @@ input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink)
 .ouvintes{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);min-height:18px}
 .ouvintes::before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
 .ouvintes:empty{display:none}
+.vinheta{margin-top:14px;min-height:22px;font-size:15px;font-style:italic;color:var(--gold);letter-spacing:.3px}
+.photo.no-ar{box-shadow:0 0 0 1px rgba(34,197,94,.25),0 0 34px rgba(245,183,0,.2)}
 textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:13px;width:100%;resize:vertical}
 @media(max-width:860px){
   .hero{grid-template-columns:minmax(0,1fr)}
@@ -184,6 +186,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
       <audio id="audio" preload="none"></audio>
       <div class="status" id="status">Carregando...</div>
       <div class="ouvintes" id="ouvintes"></div>
+      <div class="vinheta" id="vinheta"></div>
     </div>
   </section>
 
@@ -238,8 +241,10 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
         <label>Foto do locutor (quando estiver AO VIVO)<input type="file" id="cfgFotoArq" accept="image/*"></label>
         <label>Foto ou logo para quando estiver FORA DO AR<input type="file" id="cfgFotoOffArq" accept="image/*"></label>
         <label class="check"><input type="checkbox" id="cfgLive"> Transmitir AO VIVO agora (desmarcado = rádio 24 horas)</label>
+        <div style="margin-top:12px;font-size:13px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Exibição na tela</div>
         <label class="check"><input type="checkbox" id="cfgPlayerTopo"> Mostrar o player "Ouvir ao vivo" do topo (nosso)</label>
         <label class="check"><input type="checkbox" id="cfgPlayerCaster"> Mostrar o player do Caster.fm (embaixo)</label>
+        <label class="check"><input type="checkbox" id="cfgExibirYoutube"> Mostrar a transmissão ao vivo do YouTube (desmarcado = só áudio)</label>
         <label class="check"><input type="checkbox" id="cfgAutoPlay"> Tocar automaticamente ao abrir o site (o navegador pode bloquear)</label>
       </div>
       <div style="margin-top:18px">
@@ -283,6 +288,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
           <label>Nome do programa<input type="text" id="progPrograma" placeholder="Ex.: Bom dia Metamorfose"></label>
           <label>Estilo<select id="progEstilo"></select></label>
           <label>Locutor<select id="progLocutor"></select></label>
+          <label>Quadro temático<select id="progQuadro"><option value="">(nenhum)</option><option>Renascer</option><option>Virada</option><option>Estação de Mudança</option></select></label>
         </div>
         <div style="margin-top:10px"><button class="btn alt" type="button" id="progAdd">Adicionar ao programa</button></div>
         <ul id="progAdminLista" style="padding-left:18px;margin:14px 0 0"></ul>
@@ -294,6 +300,9 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
       </div>
       <div style="margin-top:18px">
         <label>Código de incorporação do player (Caster.fm, aparece quando estiver AO VIVO)<textarea id="cfgCasterEmbed" rows="4" placeholder="Cole aqui o código do Widgets do Caster.fm"></textarea></label>
+      </div>
+      <div style="margin-top:18px">
+        <label>Frases da vinheta (uma por linha, aparecem rotativas na tela)<textarea id="cfgVinhetas" rows="4" placeholder="Ex.: Toda história muda de forma. Ouça a sua."></textarea></label>
       </div>
       <div style="display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap">
         <div><div class="hint" style="margin:0 0 6px">Ao vivo</div><img id="fotoAtual" class="foto-atual" alt="" style="display:none"></div>
@@ -519,6 +528,8 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
     $("cfgLive").checked = !!cfg.live;
     $("cfgPlayerTopo").checked = cfg.playerTopo !== false;
     $("cfgPlayerCaster").checked = cfg.playerCaster !== false;
+    $("cfgExibirYoutube").checked = cfg.exibirYoutube !== false;
+    $("cfgVinhetas").value = (cfg.vinhetas || []).join("\n");
     $("cfgAutoPlay").checked = cfg.autoPlay !== false;
     patro = (cfg.patrocinadores || []).slice();
     renderPatro();
@@ -732,7 +743,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
       const txt = document.createElement("div"); txt.className = "pr-txt";
       const t = document.createElement("strong"); t.textContent = p.programa;
       if(noAr){ const tag = document.createElement("span"); tag.className = "badge"; tag.style.marginLeft = "8px"; tag.textContent = "No ar"; t.appendChild(tag); }
-      const s = document.createElement("small"); s.textContent = [p.estilo, p.locutor].filter(Boolean).join(" · ");
+      const s = document.createElement("small"); s.textContent = [p.quadro, p.estilo, p.locutor].filter(Boolean).join(" · ");
       txt.appendChild(t); txt.appendChild(s);
       row.appendChild(hora); row.appendChild(foto); row.appendChild(txt);
       lista.appendChild(row);
@@ -758,7 +769,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
     const ul = $("progAdminLista"); ul.innerHTML = "";
     programacao.forEach((p, i) => {
       const li = document.createElement("li"); li.style.margin = "6px 0";
-      li.appendChild(document.createTextNode(p.horario + " · " + p.programa + " · " + (p.estilo || "") + " · " + (p.locutor || "sem locutor") + " · " + descrProg(p) + " "));
+      li.appendChild(document.createTextNode(p.horario + " · " + p.programa + " · " + (p.estilo || "") + " · " + (p.locutor || "sem locutor") + (p.quadro ? " · " + p.quadro : "") + " · " + descrProg(p) + " "));
       const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover"; b.style.padding = "4px 10px";
       b.onclick = () => { programacao.splice(i, 1); renderProgAdmin(); };
       li.appendChild(b); ul.appendChild(li);
@@ -812,7 +823,8 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
       horario: horario,
       programa: programa,
       estilo: $("progEstilo").value,
-      locutor: $("progLocutor").value
+      locutor: $("progLocutor").value,
+      quadro: $("progQuadro").value
     });
     $("progPrograma").value = "";
     renderProgAdmin();
@@ -874,7 +886,27 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
     const topo = cfg.playerTopo !== false;
     playBtn.parentElement.style.display = topo ? "" : "none";
     status.style.display = topo ? "" : "none";
+    $("youtube").style.display = cfg.exibirYoutube === false ? "none" : "";
+    mostrarVinheta();
   }
+
+  const VINHETAS_PADRAO = [
+    "Toda história muda de forma. Ouça a sua.",
+    "Quem se transforma nunca fica parado.",
+    "Aqui o ar muda de cor a cada hora."
+  ];
+  let vinhetaIdx = 0;
+  function listaVinhetas(){
+    return (cfg.vinhetas && cfg.vinhetas.length) ? cfg.vinhetas : VINHETAS_PADRAO;
+  }
+  function mostrarVinheta(){
+    const l = listaVinhetas();
+    $("vinheta").textContent = l[vinhetaIdx % l.length];
+  }
+  setInterval(() => {
+    vinhetaIdx = (vinhetaIdx + 1) % listaVinhetas().length;
+    mostrarVinheta();
+  }, 6000);
 
   function renderCaster(){
     const pc = $("playerCaster"), box = $("casterBox");
@@ -919,6 +951,8 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
       casterEmbed: $("cfgCasterEmbed").value.trim(),
       playerTopo: $("cfgPlayerTopo").checked,
       playerCaster: $("cfgPlayerCaster").checked,
+      exibirYoutube: $("cfgExibirYoutube").checked,
+      vinhetas: $("cfgVinhetas").value.split("\n").map(s => s.trim()).filter(Boolean),
       autoPlay: $("cfgAutoPlay").checked
     };
     if(body.yt && !youtubeId(body.yt)){
