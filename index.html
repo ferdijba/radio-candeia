@@ -2,9 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rádio Metamorfose Web - Web Rádio 24h</title>
-<meta name="description" content="Rádio Metamorfose Web: web rádio 24 horas com música de todos os estilos, locutor ao vivo e transmissão pelo YouTube.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esboço - Rádio Metamorfose Web com notícias</title>
 <style>
 :root{
   --bg:#0b0b10; --panel:#15151d; --panel2:#1d1d28; --line:#2a2a38;
@@ -12,1072 +11,204 @@
   --red:#d4572b; --blue:#7a3e1d; --gold:#f0b429;
 }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:"Helvetica Neue",Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
-a{color:inherit}
-.topbar{background:linear-gradient(90deg,var(--gold),var(--red) 50%,var(--blue));height:6px;position:sticky;top:0;z-index:61}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 28px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:6px;z-index:60}
-.brand{display:flex;align-items:center;gap:12px}
-.brand .mark{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
-.brand h1{margin:0;font-size:22px;letter-spacing:1px;text-transform:uppercase}
-.brand h1 em{font-style:normal;color:var(--gold)}
-.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:.5px}
-nav{display:flex;gap:18px;font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
-nav a{text-decoration:none}
-nav a:hover{color:var(--ink)}
-.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--red);color:#fff;text-transform:uppercase;letter-spacing:.5px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+html,body{margin:0;height:100%}
+body{font-family:"Helvetica Neue",Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:220px 1fr;grid-template-rows:auto 1fr auto;min-height:100vh}
+
+/* ----- barra lateral ----- */
+body>aside{grid-row:1/4;background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+.logo .mark{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:grid;place-items:center;font-weight:900;color:#fff}
+.logo strong{display:block;font-size:14px}
+.logo small{color:var(--muted);font-size:11px;letter-spacing:1px}
+body>aside a{color:var(--ink);text-decoration:none;padding:11px 12px;border-radius:10px;font-weight:600;font-size:14px}
+aside a.on,aside a:hover{background:var(--panel2);color:var(--gold)}
+aside .sep{height:1px;background:var(--line);margin:12px 0}
+aside .mini{font-size:12px;color:var(--muted);margin-top:auto}
+
+/* ----- topo ----- */
+header{grid-column:2;display:flex;align-items:center;gap:14px;padding:14px 26px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.busca{flex:1;max-width:420px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;color:var(--muted);font-size:14px}
+.ao-vivo{margin-left:auto;background:var(--red);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:800;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
+.admin{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px}
+
+/* ----- conteúdo ----- */
+main{grid-column:2;padding:22px 26px 120px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.destaque{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.destaque .foto{min-height:300px;background:linear-gradient(160deg,#3a2415,#0b0b10 70%);position:relative;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.destaque .foto .badge{position:absolute;top:16px;left:16px;background:rgba(10,12,10,.8);border:1px solid rgba(34,197,94,.5);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;letter-spacing:1.2px}
+.destaque .info{padding:28px;display:flex;flex-direction:column;gap:10px}
+.destaque .info .tag{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:2px}
+.destaque h2{margin:0;font-size:34px;line-height:1.1}
+.destaque p{color:var(--muted);margin:0;font-size:14px}
+.destaque .acoes{display:flex;gap:10px;margin-top:auto;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:13px;letter-spacing:.5px;text-transform:uppercase;background:var(--red);color:#fff}
 .btn.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.btn.blue{background:var(--blue)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-main{width:100%;max-width:1180px;margin:0 auto;padding:28px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
-main>*{min-width:0;max-width:100%}
-.hero{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:26px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px}
-.photo{position:relative;border-radius:16px;overflow:hidden;background:var(--panel2);aspect-ratio:4/5;display:grid;place-items:center}
-.photo img{width:100%;height:100%;object-fit:cover;display:none}
-.photo img.loaded{display:block}
-.photo .initials{font-size:72px;font-weight:900;color:var(--line)}
-.photo .badge{position:absolute;top:14px;left:14px}
-.badge{display:inline-flex;align-items:center;gap:9px;background:rgba(10,12,10,.78);backdrop-filter:blur(6px);color:#fff;font-weight:800;font-size:13px;letter-spacing:1.5px;padding:7px 12px 7px 10px;border-radius:999px;border:1px solid rgba(34,197,94,.45);text-transform:uppercase;box-shadow:0 0 18px rgba(34,197,94,.25)}
-.badge.off{border-color:var(--line);box-shadow:none;color:var(--muted)}
-.badge .dot{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:pulsoVerde 1.2s ease-out infinite}
-.badge.off .dot{animation:none;background:#555;box-shadow:none}
-@keyframes pulsoVerde{0%{box-shadow:0 0 0 0 rgba(34,197,94,.75)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-@keyframes blink{50%{opacity:.25}}
-.photo.no-ar::after{content:"";position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 2px rgba(34,197,94,.55);pointer-events:none;animation:brilho 2.4s ease-in-out infinite}
-@keyframes brilho{0%,100%{opacity:.35}50%{opacity:1}}
-.info{display:flex;flex-direction:column;gap:14px}
-.program{font-size:13px;color:var(--gold);font-weight:800;letter-spacing:2px;text-transform:uppercase}
-.info h2{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;text-transform:uppercase}
-.host{color:var(--muted);font-size:17px}
-.genre{display:inline-block;align-self:flex-start;background:var(--panel2);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13px}
-.eq{display:flex;gap:4px;align-items:flex-end;height:36px}
-.eq{height:44px;gap:5px}
-.eq span{width:7px;background:linear-gradient(180deg,#ffb36b,var(--red) 55%,#5a2410);border-radius:4px;height:8px;box-shadow:0 0 10px rgba(212,87,43,.35);transition:height .3s}
-.eq.playing span{animation:eq .9s ease-in-out infinite}
-.eq.playing span:nth-child(odd){animation-duration:.7s}
-.eq span:nth-child(2){animation-delay:.15s}.eq span:nth-child(3){animation-delay:.3s}.eq span:nth-child(4){animation-delay:.45s}.eq span:nth-child(5){animation-delay:.6s}
-@keyframes eq{0%,100%{height:8px}50%{height:34px}}
-.controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:auto}
-.volume{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
-input[type=range]{accent-color:var(--red);width:160px}
-.status{font-size:14px;color:var(--muted);min-height:20px}
-.video{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
-.video h3,.section h3{margin:0 0 14px;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
-.frame{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;display:grid;place-items:center}
-.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.frame .empty{color:var(--muted);text-align:center;padding:20px;font-size:15px}
-.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.genres{display:flex;flex-wrap:wrap;gap:10px}
-.chip{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:999px;font-size:14px;cursor:pointer;font:inherit}
-.chip.on{background:var(--gold);border-color:var(--gold);color:#111;font-weight:800}
-.section{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
-td.time{color:var(--gold);font-weight:700;white-space:nowrap}
-.sponsors{overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.track{display:flex;gap:14px;width:max-content;animation:marquee 40s linear infinite}
-.sponsors:hover .track{animation-play-state:paused}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.sponsor{min-width:230px;transition:transform .3s,border-color .3s,box-shadow .3s}
-.sponsor:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 10px 30px rgba(245,183,0,.15)}
-.sponsor{background:var(--panel2);border:1px dashed #3a3a4d;border-radius:14px;padding:18px;text-align:center}
-.sponsor strong{display:block;font-size:16px}
-.sponsor small{color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 20px;border-top:1px solid var(--line);margin-top:10px}
-#admin{display:none;background:var(--panel2)}
-#admin.open{display:block}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label{display:grid;gap:6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
-input[type=text],input[type=password],select{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;text-transform:none;letter-spacing:0}
-.check{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);text-transform:none;letter-spacing:0}
-.hint{font-size:12px;color:var(--muted);margin-top:8px}
-.msg{font-size:14px;color:var(--gold);min-height:20px;margin-top:10px}
-.foto-atual{width:90px;height:112px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-.cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-.cal-head strong{text-transform:uppercase;letter-spacing:2px;font-size:15px}
-.cal-head .btn{padding:6px 16px;font-size:18px;line-height:1}
-.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.cal-wd{font-size:11px;color:var(--muted);text-align:center;letter-spacing:1px;text-transform:uppercase;padding:4px 0}
-.cal-day{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 0;color:var(--ink);cursor:pointer;font:inherit;font-size:14px}
-.cal-day:hover{border-color:var(--gold)}
-.cal-day.hoje{border-color:var(--gold);color:var(--gold);font-weight:800}
-.cal-day.sel{background:var(--red);border-color:var(--red);color:#fff}
-.cal-day .pt{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--gold)}
-.cal-day.sel .pt{background:#fff}
-.cal-dia{margin:18px 0 6px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:800}
-.prog-row{display:grid;grid-template-columns:64px 56px minmax(0,1fr);gap:14px;align-items:center;padding:12px 10px;border-bottom:1px solid var(--line);border-radius:10px}
-.prog-row.agora{background:rgba(34,197,94,.08);box-shadow:inset 3px 0 0 #22c55e}
-.pr-hora{color:var(--gold);font-weight:700}
-.prog-row img,.prog-row .ini{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
-.prog-row .ini{background:var(--panel2);display:grid;place-items:center;font-weight:800;color:var(--muted)}
-.pr-txt strong{display:block;font-size:16px}
-.pr-txt small{color:var(--muted);font-size:13px}
-.ouvintes{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);min-height:18px}
-.ouvintes::before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
-.ouvintes:empty{display:none}
-.btn.live{background:var(--red);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.barra{position:fixed;left:0;right:0;bottom:0;height:72px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 20px;z-index:70;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
-.barra[hidden]{display:none}
-.barra-info{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.barra-mark{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:grid;place-items:center;font-weight:900;color:#fff;overflow:hidden}
-.barra-mark img{width:100%;height:100%;object-fit:cover}
-.barra-info strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.barra-info small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.barra-play{width:50px;height:50px;flex:0 0 50px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:18px;cursor:pointer;box-shadow:0 0 18px rgba(212,87,43,.4)}
-.barra-status{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap}
-.barra-status .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e}
-.barra.off .barra-status .dot{background:var(--muted);box-shadow:none}
-.barra .eq{height:26px;flex:0 0 auto}
-.barra-vol{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
-.barra-vol input{width:130px;accent-color:var(--red)}
-body.com-barra{padding-bottom:84px}
-.vinheta{margin-top:14px;min-height:22px;font-size:15px;font-style:italic;color:var(--gold);letter-spacing:.3px}
-.photo.no-ar{box-shadow:0 0 0 1px rgba(34,197,94,.25),0 0 34px rgba(245,183,0,.2)}
-textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:13px;width:100%;resize:vertical}
-@media(max-width:860px){
-  .hero{grid-template-columns:minmax(0,1fr)}
-  .photo{aspect-ratio:16/11}
-  .grid2{grid-template-columns:minmax(0,1fr)}
-  nav{display:none}
-}
-@media(max-width:600px){
-  .barra{gap:10px;padding:0 12px}
-  .barra-vol{display:none}
-  .barra-status span:last-child{display:none}
-  .btn.live{padding:10px 14px}
-  header{padding:14px 16px}
-  main{padding:14px;gap:18px}
-  .hero,.video,.section{padding:16px;border-radius:16px}
-  .brand h1{font-size:18px}
-  .brand small{font-size:10px}
-  .brand .mark{width:38px;height:38px;font-size:17px}
-  .info h2{font-size:28px}
-  .controls{margin-top:0;width:100%}
-  .volume{width:100%}
-  .volume input[type=range]{flex:1;width:auto;min-width:0}
-  .btn{padding:11px 18px}
-  table{display:block;overflow-x:auto;white-space:nowrap}
-  .sponsor{min-width:200px}
-  footer{padding:22px 14px}
-  .prog-row{grid-template-columns:52px 44px minmax(0,1fr);gap:10px;padding:10px 6px}
-  .prog-row img,.prog-row .ini{width:44px;height:44px}
-  .cal-grid{gap:4px}
-  .cal-day{padding:7px 0;font-size:13px}
-}
+
+.secao{grid-column:1;display:flex;flex-direction:column;gap:14px}
+.secao h3{margin:0;font-size:13px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.secao h3 small{color:var(--muted);letter-spacing:0;text-transform:none;font-weight:600}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card .img{height:120px;background:linear-gradient(135deg,#4a2a18,#15151d);position:relative}
+.card .img span{position:absolute;left:10px;bottom:10px;background:var(--gold);color:#111;font-size:11px;font-weight:800;padding:4px 8px;border-radius:6px}
+.card .txt{padding:14px;display:flex;flex-direction:column;gap:8px}
+.card h4{margin:0;font-size:15px;line-height:1.3}
+.card small{color:var(--muted);font-size:12px}
+
+main>aside.lado{grid-column:2;grid-row:auto;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.painel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.painel h3{margin:0 0 10px;font-size:13px;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase}
+.painel .campo{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--muted);font-size:13px;margin-bottom:8px}
+.painel .linha{display:flex;gap:8px}
+.painel .linha .campo{flex:1}
+.item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.item small{color:var(--muted)}
+.item .x{color:var(--muted);cursor:pointer}
+
+.grade-prog{display:flex;flex-direction:column;gap:8px}
+.prog{display:grid;grid-template-columns:52px 1fr;gap:10px;font-size:13px;padding:8px;border-radius:10px}
+.prog.agora{background:rgba(34,197,94,.08);box-shadow:inset 3px 0 0 #22c55e}
+.prog b{color:var(--gold)}
+.prog small{display:block;color:var(--muted)}
+
+/* ----- faixa de notícias (rodando) ----- */
+.ticker{grid-column:1/-1;grid-row:3;position:fixed;left:220px;right:0;bottom:72px;height:40px;background:var(--gold);color:#111;display:flex;align-items:center;overflow:hidden;z-index:6}
+.ticker .rotulo{background:#111;color:var(--gold);font-weight:900;font-size:12px;letter-spacing:1.5px;padding:0 16px;height:100%;display:flex;align-items:center;flex:0 0 auto}
+.ticker .trilha{white-space:nowrap;display:inline-block;padding-left:100%;animation:corre 38s linear infinite;font-weight:700;font-size:14px}
+.ticker .trilha em{font-style:normal;margin:0 28px;color:#5a2410}
+@keyframes corre{to{transform:translateX(-100%)}}
+
+/* ----- barra do player ----- */
+.barra{position:fixed;left:220px;right:0;bottom:0;height:72px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px;z-index:7}
+.barra .play{width:50px;height:50px;border-radius:50%;background:var(--red);border:0;color:#fff;font-size:18px}
+.barra .eq{display:flex;gap:4px;align-items:flex-end;height:26px}
+.barra .eq span{width:6px;height:10px;background:linear-gradient(180deg,#ffb36b,var(--red));border-radius:3px}
+.barra .nome{flex:1;min-width:0}
+.barra .nome strong{display:block;font-size:14px}
+.barra .nome small{color:var(--muted);font-size:12px}
+.barra .vol{width:140px;accent-color:var(--red)}
 </style>
 </head>
 <body>
-<div class="topbar"></div>
-<header>
-  <div class="brand">
+
+<aside>
+  <div class="logo">
     <div class="mark">M</div>
-    <div>
-      <h1>Rádio <em>Metamorfose Web</em></h1>
-      <small>WEB RÁDIO · 24 HORAS · TODOS OS ESTILOS</small>
-    </div>
+    <div><strong>Rádio Metamorfose Web</strong><small>24 HORAS · TODOS OS ESTILOS</small></div>
   </div>
-  <nav>
-    <a href="#ao-vivo">Ao vivo</a>
-    <a href="#generos">Gêneros</a>
-    <a href="#programacao">Programação</a>
-    <a href="#anuncie">Anuncie</a>
-  </nav>
-  <button class="btn live" id="liveTop">&#9654; Rádio ao vivo</button>
-  <button class="btn alt" id="toggleAdmin">Admin</button>
+  <a class="on" href="#">Início</a>
+  <a href="#noticias">Notícias</a>
+  <a href="#generos">Gêneros</a>
+  <a href="#programacao">Programação</a>
+  <a href="#locutores">Locutores</a>
+  <a href="#anuncie">Anuncie</a>
+  <div class="sep"></div>
+  <div class="mini">Visual do esboço. Os dados são de exemplo.</div>
+</aside>
+
+<header>
+  <div class="busca">Buscar notícias, programas, locutores…</div>
+  <button class="ao-vivo">● Rádio ao vivo</button>
+  <button class="admin">Admin</button>
 </header>
 
 <main>
-  <section class="hero" id="ao-vivo">
-    <div class="photo">
-      <img id="foto" alt="Foto do locutor">
-      <div class="initials" id="initials">RC</div>
-      <div class="badge off" id="badge"><span class="dot"></span><span id="badgeText">Fora do ar</span></div>
+  <section class="destaque">
+    <div class="foto">
+      <div class="badge">● NO AR AGORA</div>
+      <span>foto do locutor (ao vivo)</span>
     </div>
     <div class="info">
-      <div class="program" id="programa">Programa da tarde</div>
+      <div class="tag">DESPERTADOR DO CANDEIA</div>
       <h2>Todos os estilos, o dia inteiro</h2>
-      <div class="host" id="locutor">Com o locutor a definir</div>
-      <span class="genre" id="genero">Gênero: Variado</span>
-      <div class="controls">
-        <button class="btn" id="playBtn">&#9654; Ouvir ao vivo</button>
-        <div class="volume">Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8"></div>
+      <p>Com Kako Bromer · Gênero: Sertanejo</p>
+      <p>Quem se transforma nunca fica parado.</p>
+      <div class="acoes">
+        <button class="btn">▶ Ouvir ao vivo</button>
+        <button class="btn alt">Ver programação</button>
       </div>
-      <audio id="audio" preload="none"></audio>
-      <div class="status" id="status">Carregando...</div>
-      <div class="ouvintes" id="ouvintes"></div>
-      <div class="vinheta" id="vinheta"></div>
     </div>
   </section>
 
-  <section class="video" id="youtube">
-    <h3>Transmissão ao vivo no YouTube</h3>
-    <div class="frame" id="frame">
-      <div class="empty" id="frameEmpty">A transmissão do YouTube aparece aqui quando o locutor estiver no ar.</div>
-    </div>
-    <div class="links">
-      <a class="btn blue" id="ytCanal" href="#" target="_blank" rel="noopener" style="display:none">Abrir canal no YouTube</a>
-    </div>
-  </section>
-
-  <section class="section" id="playerCaster" style="display:none">
-    <h3>Ouça ao vivo pelo player</h3>
-    <div id="casterBox"></div>
-  </section>
-
-  <section id="generos">
-    <h3 style="margin:0 0 14px;font-size:14px;letter-spacing:2px;color:var(--muted);text-transform:uppercase">Estilos musicais</h3>
-    <div class="genres" id="chips"></div>
-  </section>
-
-  <section class="section" id="programacao">
-    <h3>Programação</h3>
-    <div class="cal-head"><button class="btn alt" type="button" id="calPrev">&#8249;</button><strong id="calMes"></strong><button class="btn alt" type="button" id="calNext">&#8250;</button></div>
-    <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-dia" id="calDia"></div>
-    <div id="progLista"></div>
-  </section>
-
-  <section id="anuncie">
-    <h3 style="margin:0 0 14px;font-size:14px;letter-spacing:2px;color:var(--muted);text-transform:uppercase">Parceiros e anunciantes</h3>
-    <div class="sponsors" id="sponsors"></div>
-  </section>
-
-  <section class="section" id="admin">
-    <h3>Área do administrador</h3>
-    <form id="loginForm" class="grid2" autocomplete="on">
-      <label>Senha<input type="password" id="senha" name="senha" placeholder="digite a senha e pressione Enter"></label>
-      <div style="display:flex;align-items:end"><button class="btn" type="submit" id="entrar">Entrar</button></div>
-    </form>
-    <div class="msg" id="msg"></div>
-    <div id="painel" style="display:none;margin-top:18px">
-      <div class="grid2">
-        <label>Endereço do streaming (URL)<input type="text" id="cfgStream" placeholder="https://seuservidor/metamorfose.mp3 ou .m3u8"></label>
-        <label>Link da transmissão no YouTube<input type="text" id="cfgYt" placeholder="https://youtube.com/watch?v=... ou /live/..."></label>
-        <label>Canal do locutor no YouTube<input type="text" id="cfgCanal" placeholder="https://youtube.com/@seucanal"></label>
-        <label>Nome do locutor<input type="text" id="cfgLocutor"></label>
-        <label>Nome do programa<input type="text" id="cfgPrograma"></label>
-        <label>Estilo em exibição<select id="cfgGenero"></select></label>
-        <label>Foto do locutor (quando estiver AO VIVO)<input type="file" id="cfgFotoArq" accept="image/*"></label>
-        <label>Foto ou logo para quando estiver FORA DO AR<input type="file" id="cfgFotoOffArq" accept="image/*"></label>
-        <label class="check"><input type="checkbox" id="cfgLive"> Transmitir AO VIVO agora (desmarcado = rádio 24 horas)</label>
-        <div style="margin-top:12px;font-size:13px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Exibição na tela</div>
-        <label class="check"><input type="checkbox" id="cfgPlayerTopo"> Mostrar o player "Ouvir ao vivo" do topo (nosso)</label>
-        <label class="check"><input type="checkbox" id="cfgPlayerCaster"> Mostrar o player do Caster.fm (embaixo)</label>
-        <label class="check"><input type="checkbox" id="cfgExibirYoutube"> Mostrar a transmissão ao vivo do YouTube (desmarcado = só áudio)</label>
-        <label class="check"><input type="checkbox" id="cfgAutoPlay"> Tocar automaticamente ao abrir o site (o navegador pode bloquear)</label>
-      </div>
-      <div style="margin-top:18px">
-        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Patrocinadores</h3>
-        <div class="grid2">
-          <label>Nome do anunciante<input type="text" id="patroNome" placeholder="Ex.: Padaria do Centro"></label>
-          <label>Slogan<input type="text" id="patroSlogan" placeholder="Ex.: O melhor pão da cidade"></label>
-        </div>
-        <div style="margin-top:14px">
-          <label>Logo do anunciante (opcional)<input type="file" id="patroLogoArq" accept="image/*"></label>
-        </div>
-        <div style="margin-top:10px"><button class="btn alt" type="button" id="patroAdd">Adicionar patrocinador</button></div>
-        <ul id="patroLista" style="padding-left:18px;margin:14px 0 0"></ul>
-      </div>
-      <div style="margin-top:18px">
-        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Rádios para tocar quando estiver offline</h3>
-        <div class="grid2">
-          <label>Nome da rádio<input type="text" id="radioNome" placeholder="Ex.: Rádio Exemplo FM"></label>
-          <label>Endereço de transmissão (URL)<input type="text" id="radioUrl" placeholder="https://.../stream.mp3 ou .m3u8"></label>
-        </div>
-        <div style="margin-top:10px"><button class="btn alt" type="button" id="radioAdd">Adicionar rádio</button></div>
-        <ul id="radioLista" style="padding-left:18px;margin:14px 0 0"></ul>
-        <label style="margin-top:14px">Rádio que toca quando estiver offline<select id="cfgRadio24"></select></label>
-      </div>
-      <div style="margin-top:18px">
-        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Locutores</h3>
-        <div class="grid2">
-          <label>Nome do locutor<input type="text" id="locNome" placeholder="Ex.: Kako Bromer"></label>
-          <label>Foto do locutor<input type="file" id="locFotoArq" accept="image/*"></label>
-        </div>
-        <div style="margin-top:10px"><button class="btn alt" type="button" id="locAdd">Adicionar locutor</button></div>
-        <ul id="locLista" style="padding-left:18px;margin:14px 0 0"></ul>
-      </div>
-      <div style="margin-top:18px">
-        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Programação</h3>
-        <div class="grid2">
-          <label>Tipo<select id="progTipo"><option value="diaria">Diária (todo dia)</option><option value="semanal">Semanal (dia da semana)</option><option value="data">Data específica (calendário)</option></select></label>
-          <label>Dia da semana<select id="progDiaSemana"></select></label>
-          <label>Data<input type="date" id="progData"></label>
-          <label>Horário<input type="time" id="progHora"></label>
-          <label>Nome do programa<input type="text" id="progPrograma" placeholder="Ex.: Bom dia Metamorfose"></label>
-          <label>Estilo<select id="progEstilo"></select></label>
-          <label>Locutor<select id="progLocutor"></select></label>
-          <label>Quadro temático<select id="progQuadro"><option value="">(nenhum)</option><option>Renascer</option><option>Virada</option><option>Estação de Mudança</option></select></label>
-        </div>
-        <div style="margin-top:10px"><button class="btn alt" type="button" id="progAdd">Adicionar ao programa</button></div>
-        <ul id="progAdminLista" style="padding-left:18px;margin:14px 0 0"></ul>
-      </div>
-      <div style="margin-top:18px">
-        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Audiência</h3>
-        <div id="audLista" class="hint" style="margin:0"></div>
-        <div style="margin-top:10px"><button class="btn alt" type="button" id="audAtualizar">Atualizar audiência</button></div>
-      </div>
-      <div style="margin-top:18px">
-        <label>Código de incorporação do player (Caster.fm, aparece quando estiver AO VIVO)<textarea id="cfgCasterEmbed" rows="4" placeholder="Cole aqui o código do Widgets do Caster.fm"></textarea></label>
-      </div>
-      <div style="margin-top:18px">
-        <label>Frases da vinheta (uma por linha, aparecem rotativas na tela)<textarea id="cfgVinhetas" rows="4" placeholder="Ex.: Toda história muda de forma. Ouça a sua."></textarea></label>
-      </div>
-      <div style="display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap">
-        <div><div class="hint" style="margin:0 0 6px">Ao vivo</div><img id="fotoAtual" class="foto-atual" alt="" style="display:none"></div>
-        <div><div class="hint" style="margin:0 0 6px">Fora do ar</div><img id="fotoOffAtual" class="foto-atual" alt="" style="display:none"></div>
-        <button class="btn" type="button" id="salvar">Salvar e publicar</button>
-        <button class="btn alt" type="button" id="sair">Sair do admin</button>
-      </div>
-      <p class="hint">As alterações são gravadas no banco de dados e aparecem para todos os visitantes depois de salvar.</p>
+  <section class="secao" id="noticias">
+    <h3>Notícias <small>atualizado há 10 min · fonte: painel</small></h3>
+    <div class="grade">
+      <article class="card"><div class="img"><span>POLÍTICA</span></div><div class="txt"><h4>Exemplo de manchete em destaque para o público</h4><small>Fonte: Agência X · há 25 min</small></div></article>
+      <article class="card"><div class="img" style="background:linear-gradient(135deg,#2a3a1c,#15151d)"><span>ECONOMIA</span></div><div class="txt"><h4>Outra notícia de exemplo com resumo curto</h4><small>Fonte: Portal Y · há 1 h</small></div></article>
+      <article class="card"><div class="img" style="background:linear-gradient(135deg,#3a1c2a,#15151d)"><span>CULTURA</span></div><div class="txt"><h4>Show da região tem ingressos esgotados</h4><small>Fonte: Local Z · há 2 h</small></div></article>
+      <article class="card"><div class="img" style="background:linear-gradient(135deg,#1c2a3a,#15151d)"><span>ESPORTE</span></div><div class="txt"><h4>Jogo decisivo acontece neste fim de semana</h4><small>Fonte: Esporte W · há 3 h</small></div></article>
     </div>
   </section>
+
+  <section class="secao" id="generos">
+    <h3>Estilos musicais</h3>
+    <div class="grade" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">
+      <div class="card" style="padding:14px;text-align:center;font-weight:800">Sertanejo</div>
+      <div class="card" style="padding:14px;text-align:center;font-weight:800">Pop</div>
+      <div class="card" style="padding:14px;text-align:center;font-weight:800">MPB</div>
+      <div class="card" style="padding:14px;text-align:center;font-weight:800">Rock</div>
+      <div class="card" style="padding:14px;text-align:center;font-weight:800">Funk</div>
+      <div class="card" style="padding:14px;text-align:center;font-weight:800">Gospel</div>
+    </div>
+  </section>
+
+  <aside class="lado" id="programacao">
+    <div class="painel">
+      <h3>Programação de hoje</h3>
+      <div class="grade-prog">
+        <div class="prog"><b>00:00</b><div>Love songs Candeia<small>Variado · Kako Bromer</small></div></div>
+        <div class="prog agora"><b>06:00</b><div>Bom dia Candeia <small>Sertanejo · Kako Bromer · NO AR</small></div></div>
+        <div class="prog"><b>12:00</b><div>Tarde no ar<small>Pop · a definir</small></div></div>
+      </div>
+    </div>
+
+    <div class="painel" id="admin-noticias">
+      <h3>Painel de notícias</h3>
+      <div class="campo">Título da notícia</div>
+      <div class="campo">Resumo curto (opcional)</div>
+      <div class="linha">
+        <div class="campo">Link da fonte</div>
+        <div class="campo">Categoria</div>
+      </div>
+      <div class="linha" style="margin-top:4px">
+        <button class="btn" style="flex:1;padding:10px">Adicionar</button>
+      </div>
+      <div class="item"><span>Exemplo de notícia cadastrada<br><small>Agência X · agora</small></span><span class="x">✕</span></div>
+      <div class="item"><span>Outra notícia manual<br><small>Portal Y · 1 h</small></span><span class="x">✕</span></div>
+      <div class="sep" style="height:1px;background:var(--line);margin:12px 0"></div>
+      <h3 style="margin-top:4px">Importar de um site</h3>
+      <div class="campo">Endereço do feed RSS do site de notícias</div>
+      <div class="linha">
+        <button class="btn alt" style="flex:1;padding:10px">Buscar últimas</button>
+        <button class="btn" style="flex:1;padding:10px">Publicar</button>
+      </div>
+    </div>
+
+    <div class="painel" id="locutores">
+      <h3>Locutores</h3>
+      <div class="item"><span>Kako Bromer</span><small>no ar agora</small></div>
+      <div class="item"><span>Locutor a definir</span><small>sáb · 14h</small></div>
+    </div>
+    <div class="painel" id="anuncie">
+      <h3>Anuncie aqui</h3>
+      <div class="campo">Logos de patrocinadores em rotação</div>
+    </div>
+  </aside>
 </main>
 
-<footer>Rádio Metamorfose Web · Web rádio 24 horas</footer>
-
-<div class="barra off" id="barra" hidden>
-  <div class="barra-info">
-    <div class="barra-mark" id="barraFoto">M</div>
-    <div><strong id="barraNome">Rádio Metamorfose Web</strong><small id="barraGen">Variado</small></div>
+<div class="ticker">
+  <div class="rotulo">ÚLTIMAS</div>
+  <div class="trilha">
+    Exemplo de manchete em destaque <em>●</em> Outra notícia de exemplo com resumo curto <em>●</em> Show da região tem ingressos esgotados <em>●</em> Jogo decisivo acontece neste fim de semana <em>●</em>
   </div>
-  <button class="barra-play" id="barraPlay" aria-label="Tocar">&#9654;</button>
-  <div class="eq" id="barraEq"><span></span><span></span><span></span><span></span><span></span></div>
-  <div class="barra-status"><span class="dot"></span><span id="barraStatus">Ao vivo</span></div>
-  <div class="barra-vol">Volume <input type="range" id="barraVol" min="0" max="1" step="0.05" value="0.8"></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-<script>
-(function(){
-  const GENEROS = ["Variado","Pop","MPB","Sertanejo","Forró","Rock","Samba","Pagode","Gospel","Eletrônica","Hip Hop","Jazz","Clássica","Country","Reggae","Funk"];
-  const PLACEHOLDER_ADS = [
-    {nome:"Sua marca aqui", slogan:"Anuncie na Metamorfose"},
-    {nome:"Padaria exemplo", slogan:"Pão quentinho todo dia"},
-    {nome:"Loja exemplo", slogan:"Os melhores preços da região"},
-    {nome:"Seu negócio", slogan:"Fale com a gente"}
-  ];
-  let cfg = {stream:"", yt:"", canal:"", locutor:"Locutor a definir", programa:"Programa da tarde", genero:"Variado", foto:"", fotoOff:"", live:false, patrocinadores:[], radios:[], radio24:""};
-  let senhaAtual = "";
-  let patro = [];
-  let patroLogoNova = null;
-  let radios = [];
-  let fotoNova = null;
-  let fotoOffNova = null;
-  let primeiraCarga = true;
-  let locutores = [];
-  let locFotoNova = null;
-  let programacao = [];
-  const DIAS = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
-  const DIAS_LONGO = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
-  const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
-  let calMes = new Date(); calMes.setDate(1);
-  let calSel = new Date();
-  let hls = null;
 
-  function urlAtiva(){
-    if(cfg.live && cfg.stream) return {url: cfg.stream, nome: "ao vivo"};
-    const r = (cfg.radios || []).find(x => x.nome === cfg.radio24);
-    return r ? {url: r.url, nome: r.nome} : null;
-  }
+<div class="barra">
+  <button class="play">▶</button>
+  <div class="eq"><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="nome"><strong>Despertador do Candeia</strong><small>Sertanejo · Kako Bromer</small></div>
+  <input class="vol" type="range" min="0" max="1" step="0.05" value="0.8">
+</div>
 
-  const $ = id => document.getElementById(id);
-  const audio = $("audio"), playBtn = $("playBtn"), status = $("status");
-
-  function renderChips(){
-    const box = $("chips"); box.innerHTML = "";
-    GENEROS.forEach(g => {
-      const b = document.createElement("button");
-      b.className = "chip" + (g === cfg.genero ? " on" : "");
-      b.textContent = g;
-      b.onclick = () => { cfg.genero = g; applyUI(); };
-      box.appendChild(b);
-    });
-    const sel = $("cfgGenero"); sel.innerHTML = "";
-    GENEROS.forEach(g => { const o = document.createElement("option"); o.value = g; o.textContent = g; sel.appendChild(o); });
-    sel.value = cfg.genero;
-  }
-
-  function renderSponsors(){
-    const box = $("sponsors"); box.innerHTML = "";
-    const track = document.createElement("div"); track.className = "track"; box.appendChild(track);
-    const lista = (cfg.patrocinadores && cfg.patrocinadores.length) ? cfg.patrocinadores : PLACEHOLDER_ADS;
-    const copias = Math.max(2, Math.ceil(6 / lista.length));
-    const meio = []; for(let i = 0; i < copias; i++) meio.push(...lista);
-    [...meio, ...meio].forEach(s => {
-      const d = document.createElement("div"); d.className = "sponsor";
-      if(s.logo){
-        const im = document.createElement("img");
-        im.src = s.logo; im.alt = s.nome;
-        im.style.cssText = "max-height:56px;max-width:100%;object-fit:contain;margin-bottom:8px";
-        d.appendChild(im);
-      }
-      const st = document.createElement("strong"); st.textContent = s.nome; d.appendChild(st);
-      const sm = document.createElement("small"); sm.textContent = s.slogan; d.appendChild(sm);
-      track.appendChild(d);
-    });
-  }
-
-  function youtubeId(url){
-    if(!url) return null;
-    try{
-      const u = new URL(url.trim());
-      if(u.hostname.includes("youtu.be")) return u.pathname.slice(1).split("/")[0] || null;
-      if(u.hostname.includes("youtube.com")){
-        if(u.searchParams.get("v")) return u.searchParams.get("v");
-        const m = u.pathname.match(/\/live\/([^/?]+)/);
-        if(m) return m[1];
-      }
-    }catch(e){}
-    return null;
-  }
-
-  function renderYoutube(){
-    const frame = $("frame"), empty = $("frameEmpty");
-    const id = youtubeId(cfg.yt);
-    frame.querySelectorAll("iframe").forEach(f => f.remove());
-    if(id && cfg.live){
-      const f = document.createElement("iframe");
-      f.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?rel=0";
-      f.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
-      f.allowFullscreen = true;
-      f.title = "Transmissão ao vivo";
-      frame.appendChild(f);
-      empty.style.display = "none";
-    } else {
-      empty.style.display = "block";
-      empty.textContent = cfg.live && cfg.yt
-        ? "Este link ainda não é de um vídeo ou transmissão. Use o link de um vídeo ou de uma live."
-        : "A transmissão do YouTube aparece aqui quando o locutor estiver no ar.";
-    }
-    const canal = $("ytCanal");
-    const link = cfg.canal || cfg.yt;
-    if(link){ canal.href = link; canal.style.display = "inline-flex"; }
-    else canal.style.display = "none";
-  }
-
-  function renderPhoto(){
-    const img = $("foto"), ini = $("initials");
-    const partes = (cfg.locutor || "RC").trim().split(/\s+/);
-    ini.textContent = (partes[0][0] + (partes[1] ? partes[1][0] : "")).toUpperCase();
-    img.onload = () => { img.classList.add("loaded"); ini.style.display = "none"; };
-    img.onerror = () => { img.classList.remove("loaded"); ini.style.display = "block"; };
-    img.classList.remove("loaded");
-    ini.style.display = "block";
-    const src = cfg.live ? cfg.foto : (cfg.fotoOff || cfg.foto);
-    if(src){ img.src = src; } else { img.removeAttribute("src"); }
-  }
-
-  function applyUI(){
-    $("programa").textContent = cfg.programa || "Programa";
-    $("locutor").textContent = "Com " + (cfg.locutor || "o locutor a definir");
-    $("genero").textContent = "Gênero: " + cfg.genero;
-    $("badge").classList.toggle("off", !cfg.live);
-    $("badgeText").textContent = cfg.live ? "No ar agora" : "Fora do ar";
-    document.querySelector(".photo").classList.toggle("no-ar", !!cfg.live);
-    renderPhoto();
-    renderYoutube();
-    renderChips();
-    renderSponsors();
-    applyPlayers();
-    locutores = (cfg.locutores || []).slice();
-    programacao = (cfg.programacao || []).slice();
-    renderProgramacao();
-    renderCaster();
-  }
-
-  async function carregar(){
-    try{
-      const r = await fetch("/api/config", {cache:"no-store"});
-      if(r.ok) cfg = Object.assign({}, cfg, await r.json());
-      status.textContent = cfg.stream ? "Pronto para tocar. Clique em Ouvir ao vivo." : "Transmissão ainda não configurada.";
-    }catch(e){
-      status.textContent = "Não foi possível carregar a configuração.";
-    }
-    applyUI();
-    sincronizarGenero();
-    const primeira = primeiraCarga;
-    primeiraCarga = false;
-    if(primeira && cfg.autoPlay !== false && cfg.playerTopo !== false && urlAtiva()){
-      setTimeout(() => {
-        if(!audio.paused) return;
-        playBtn.click();
-        setTimeout(() => {
-          if(audio.paused) status.textContent = "O navegador bloqueou o início automático. Clique em Ouvir ao vivo para começar.";
-        }, 2000);
-      }, 300);
-    }
-  }
-
-  function syncBotoes(){
-    const tocando = !audio.paused;
-    $("liveTop").innerHTML = tocando ? "&#10074;&#10074; Pausar rádio" : "&#9654; Rádio ao vivo";
-    $("barraPlay").innerHTML = tocando ? "&#10074;&#10074;" : "&#9654;";
-    $("barraEq").classList.toggle("playing", tocando);
-    $("barraStatus").textContent = tocando ? "Ao vivo" : "Parado";
-    $("barra").classList.toggle("off", !tocando);
-    $("barraNome").textContent = cfg.programa || "Rádio Metamorfose Web";
-    $("barraGen").textContent = cfg.genero || "Variado";
-    const src = cfg.live ? cfg.foto : (cfg.fotoOff || cfg.foto);
-    const fb = $("barraFoto");
-    fb.innerHTML = "";
-    if(src){ const im = document.createElement("img"); im.src = src; im.alt = ""; fb.appendChild(im); }
-    else fb.textContent = "M";
-  }
-  audio.addEventListener("play", syncBotoes);
-  audio.addEventListener("pause", syncBotoes);
-  audio.addEventListener("ended", syncBotoes);
-  $("liveTop").onclick = () => playBtn.click();
-  $("barraPlay").onclick = () => playBtn.click();
-  $("barraVol").oninput = e => { audio.volume = parseFloat(e.target.value); $("vol").value = e.target.value; };
-  $("vol").addEventListener("input", e => { $("barraVol").value = e.target.value; });
-
-  playBtn.onclick = () => {
-    const ativa = urlAtiva();
-    if(!ativa){ status.textContent = "Nenhuma transmissão configurada para tocar agora."; return; }
-    const streamAgora = ativa.url;
-    if(audio.paused){
-      const isHls = /\.m3u8(\?|$)/i.test(streamAgora);
-      if(isHls && window.Hls && Hls.isSupported()){
-        if(hls) hls.destroy();
-        hls = new Hls();
-        hls.loadSource(streamAgora);
-        hls.attachMedia(audio);
-      } else {
-        audio.src = streamAgora;
-      }
-      audio.play().then(() => {
-        playBtn.innerHTML = "&#10074;&#10074; Pausar";
-        status.textContent = ativa.nome === "ao vivo" ? "Tocando ao vivo." : "Tocando: " + ativa.nome;
-        $("barraEq").classList.add("playing");
-        iniciarPing();
-      }).catch(err => {
-        status.textContent = err && err.name === "NotAllowedError"
-          ? "O navegador bloqueou o início automático. Clique em Ouvir ao vivo para começar."
-          : "Não foi possível tocar este endereço.";
-      });
-    } else {
-      audio.pause();
-      if(hls){ hls.destroy(); hls = null; }
-      audio.removeAttribute("src"); audio.load();
-      playBtn.innerHTML = "&#9654; Ouvir ao vivo";
-      status.textContent = "Pausado.";
-      $("barraEq").classList.remove("playing");
-      pararPing();
-    }
-  };
-  $("vol").oninput = e => audio.volume = parseFloat(e.target.value);
-  audio.volume = 0.8;
-
-  $("toggleAdmin").onclick = () => {
-    const adm = $("admin");
-    adm.classList.add("open");
-    adm.scrollIntoView({behavior:"smooth", block:"start"});
-    $("senha").focus();
-  };
-
-  function preencherAdmin(){
-    $("cfgStream").value = cfg.stream || "";
-    $("cfgYt").value = cfg.yt || "";
-    $("cfgCanal").value = cfg.canal || "";
-    $("cfgLocutor").value = cfg.locutor || "";
-    $("cfgPrograma").value = cfg.programa || "";
-    $("cfgGenero").value = cfg.genero || "Variado";
-    $("cfgLive").checked = !!cfg.live;
-    $("cfgPlayerTopo").checked = cfg.playerTopo !== false;
-    $("cfgPlayerCaster").checked = cfg.playerCaster !== false;
-    $("cfgExibirYoutube").checked = cfg.exibirYoutube !== false;
-    $("cfgVinhetas").value = (cfg.vinhetas || []).join("\n");
-    $("cfgAutoPlay").checked = cfg.autoPlay !== false;
-    patro = (cfg.patrocinadores || []).slice();
-    renderPatro();
-    radios = (cfg.radios || []).slice();
-    renderRadios();
-    locutores = (cfg.locutores || []).slice();
-    programacao = (cfg.programacao || []).slice();
-    renderLocutores();
-    renderProgAdmin();
-    $("cfgCasterEmbed").value = cfg.casterEmbed || "";
-    const fa = $("fotoAtual");
-    if(cfg.foto){ fa.src = cfg.foto; fa.style.display = "block"; } else { fa.style.display = "none"; }
-    const fo = $("fotoOffAtual");
-    if(cfg.fotoOff){ fo.src = cfg.fotoOff; fo.style.display = "block"; } else { fo.style.display = "none"; }
-    locutores = (cfg.locutores || []).slice();
-    programacao = (cfg.programacao || []).slice();
-    renderProgramacao();
-    renderCaster();
-  }
-
-  $("loginForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const senha = $("senha").value;
-    $("msg").textContent = "Verificando...";
-    try{
-      const r = await fetch("/api/login", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({senha})});
-      if(r.ok){
-        senhaAtual = senha;
-        $("painel").style.display = "block";
-        preencherAdmin();
-        carregarAudiencia();
-        $("msg").textContent = "Acesso liberado.";
-      } else {
-        $("painel").style.display = "none";
-        $("msg").textContent = "Senha incorreta.";
-      }
-    }catch(err){
-      $("msg").textContent = "Não foi possível conectar ao servidor.";
-    }
-  });
-
-  $("cfgFotoArq").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if(!file) return;
-    fotoNova = await reduzirImagem(file);
-    $("fotoAtual").src = fotoNova;
-    $("fotoAtual").style.display = "block";
-    $("msg").textContent = "Foto pronta. Clique em Salvar e publicar.";
-  });
-
-  $("cfgFotoOffArq").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if(!file) return;
-    fotoOffNova = await reduzirImagem(file, 480, "image/png");
-    $("fotoOffAtual").src = fotoOffNova;
-    $("fotoOffAtual").style.display = "block";
-    $("msg").textContent = "Imagem para fora do ar pronta. Clique em Salvar e publicar.";
-  });
-
-  function reduzirImagem(file, lim, tipo){
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const max = lim || 480;
-        const s = Math.min(1, max / Math.max(img.width, img.height));
-        const c = document.createElement("canvas");
-        c.width = Math.round(img.width * s);
-        c.height = Math.round(img.height * s);
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL(tipo || "image/jpeg", 0.85));
-      };
-      img.onerror = reject;
-      img.src = URL.createObjectURL(file);
-    });
-  }
-
-  function renderPatro(){
-    const ul = $("patroLista"); ul.innerHTML = "";
-    if(!patro.length){
-      const li = document.createElement("li");
-      li.textContent = "Nenhum patrocinador cadastrado. Enquanto isso, o site mostra espaços de exemplo.";
-      ul.appendChild(li);
-      return;
-    }
-    patro.forEach((p, i) => {
-      const li = document.createElement("li");
-      li.style.margin = "6px 0";
-      if(p.logo){
-        const th = document.createElement("img");
-        th.src = p.logo; th.style.cssText = "height:24px;vertical-align:middle;margin-right:6px";
-        li.appendChild(th);
-      }
-      li.appendChild(document.createTextNode(p.nome + " - " + p.slogan + " "));
-      const b = document.createElement("button");
-      b.className = "btn alt";
-      b.type = "button";
-      b.textContent = "Remover";
-      b.style.padding = "4px 10px";
-      b.onclick = () => { patro.splice(i, 1); renderPatro(); };
-      li.appendChild(b);
-      ul.appendChild(li);
-    });
-  }
-
-  $("patroLogoArq").addEventListener("change", async (e) => {
-    const f = e.target.files[0];
-    if(!f) return;
-    patroLogoNova = await reduzirImagem(f, 240, "image/png");
-    $("msg").textContent = "Logo pronta. Clique em Adicionar patrocinador.";
-  });
-
-  $("patroAdd").onclick = () => {
-    const nome = $("patroNome").value.trim();
-    if(!nome){ $("msg").textContent = "Digite o nome do anunciante."; return; }
-    patro.push({nome:nome, slogan: $("patroSlogan").value.trim() || "Anuncie na Metamorfose", logo: patroLogoNova || ""});
-    $("patroNome").value = ""; $("patroSlogan").value = "";
-    patroLogoNova = null; $("patroLogoArq").value = "";
-    renderPatro();
-    $("msg").textContent = "Patrocinador adicionado. Clique em Salvar e publicar.";
-  };
-
-  function renderRadios(){
-    const ul = $("radioLista"); ul.innerHTML = "";
-    radios.forEach((r, i) => {
-      const li = document.createElement("li");
-      li.style.margin = "6px 0";
-      li.appendChild(document.createTextNode(r.nome + " - " + r.url + " "));
-      const b = document.createElement("button");
-      b.className = "btn alt"; b.type = "button"; b.textContent = "Remover";
-      b.style.padding = "4px 10px";
-      b.onclick = () => { radios.splice(i, 1); renderRadios(); };
-      li.appendChild(b);
-      ul.appendChild(li);
-    });
-    const sel = $("cfgRadio24"); sel.innerHTML = "";
-    const vazio = document.createElement("option"); vazio.value = ""; vazio.textContent = "(nenhuma)";
-    sel.appendChild(vazio);
-    radios.forEach(r => { const o = document.createElement("option"); o.value = r.nome; o.textContent = r.nome; sel.appendChild(o); });
-    sel.value = cfg.radio24 || "";
-  }
-
-  $("radioAdd").onclick = () => {
-    const nome = $("radioNome").value.trim();
-    const url = $("radioUrl").value.trim();
-    if(!nome || !url){ $("msg").textContent = "Informe o nome e o endereço da rádio."; return; }
-    radios.push({nome:nome, url:url});
-    $("radioNome").value = ""; $("radioUrl").value = "";
-    renderRadios();
-    $("msg").textContent = "Rádio adicionada. Clique em Salvar e publicar.";
-  };
-
-  function isoDia(d){
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  }
-  function toMin(h){ const p = h.split(":").map(Number); return p[0] * 60 + p[1]; }
-  function dataBR(iso){ const p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
-  function iniciais(nome){ const p = nome.trim().split(/\s+/); return (p[0][0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
-  function locPorNome(n){ return locutores.find(l => l.nome === n) || null; }
-  function descrProg(p){
-    if(p.tipo === "diaria") return "todo dia";
-    if(p.tipo === "semanal") return DIAS_LONGO[Number(p.diaSemana)] + " (semanal)";
-    return dataBR(p.data);
-  }
-  function programasDoDia(d){
-    const iso = isoDia(d), w = d.getDay();
-    return programacao.filter(p =>
-      p.tipo === "diaria" ||
-      (p.tipo === "semanal" && Number(p.diaSemana) === w) ||
-      (p.tipo === "data" && p.data === iso)
-    ).sort((a, b) => a.horario.localeCompare(b.horario));
-  }
-
-  function programaAgora(){
-    const hoje = new Date(), m = hoje.getHours() * 60 + hoje.getMinutes();
-    const itens = programasDoDia(hoje);
-    for(let i = itens.length - 1; i >= 0; i--){
-      if(toMin(itens[i].horario) <= m) return itens[i];
-    }
-    return null;
-  }
-  function semAcento(s){ return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
-  let progSync = "";
-  function sincronizarGenero(){
-    const p = programaAgora();
-    const chave = p ? p.horario + "|" + p.programa : "";
-    if(chave === progSync) return;
-    progSync = chave;
-    if(!p || !p.estilo) return;
-    const g = GENEROS.find(x => semAcento(x) === semAcento(p.estilo));
-    if(!g) return;
-    cfg.genero = g;
-    $("genero").textContent = "Gênero: " + g;
-    renderChips();
-  }
-
-  function renderProgramacao(){
-    const hoje = new Date(), hojeIso = isoDia(hoje), selIso = isoDia(calSel);
-    const ano = calMes.getFullYear(), mes = calMes.getMonth();
-    $("calMes").textContent = MESES[mes] + " " + ano;
-    const grid = $("calGrid"); grid.innerHTML = "";
-    DIAS.forEach(d => { const w = document.createElement("div"); w.className = "cal-wd"; w.textContent = d; grid.appendChild(w); });
-    for(let i = 0; i < new Date(ano, mes, 1).getDay(); i++) grid.appendChild(document.createElement("div"));
-    const total = new Date(ano, mes + 1, 0).getDate();
-    for(let dia = 1; dia <= total; dia++){
-      const d = new Date(ano, mes, dia);
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "cal-day"; b.textContent = dia;
-      if(isoDia(d) === hojeIso) b.classList.add("hoje");
-      if(isoDia(d) === selIso) b.classList.add("sel");
-      if(programasDoDia(d).length){ const pt = document.createElement("span"); pt.className = "pt"; b.appendChild(pt); }
-      b.onclick = () => { calSel = d; renderProgramacao(); };
-      grid.appendChild(b);
-    }
-    $("calDia").textContent = DIAS_LONGO[calSel.getDay()] + ", " + calSel.getDate() + " de " + MESES[calSel.getMonth()].toLowerCase() + (selIso === hojeIso ? " · hoje" : "");
-
-    const lista = $("progLista"); lista.innerHTML = "";
-    const itens = programasDoDia(calSel);
-    if(!itens.length){
-      const p = document.createElement("p"); p.className = "hint"; p.textContent = "Nenhum programa cadastrado para este dia.";
-      lista.appendChild(p); return;
-    }
-    const agoraMin = hoje.getHours() * 60 + hoje.getMinutes();
-    itens.forEach((p, i) => {
-      const ini = toMin(p.horario);
-      const fim = itens[i + 1] ? toMin(itens[i + 1].horario) : 24 * 60;
-      const noAr = selIso === hojeIso && agoraMin >= ini && agoraMin < fim;
-      const row = document.createElement("div");
-      row.className = "prog-row" + (noAr ? " agora" : "");
-      const hora = document.createElement("div"); hora.className = "pr-hora"; hora.textContent = p.horario;
-      const loc = locPorNome(p.locutor);
-      let foto;
-      if(loc && loc.foto){ foto = document.createElement("img"); foto.src = loc.foto; foto.alt = loc.nome; }
-      else { foto = document.createElement("div"); foto.className = "ini"; foto.textContent = loc ? iniciais(loc.nome) : "♪"; }
-      const txt = document.createElement("div"); txt.className = "pr-txt";
-      const t = document.createElement("strong"); t.textContent = p.programa;
-      if(noAr){ const tag = document.createElement("span"); tag.className = "badge"; tag.style.marginLeft = "8px"; tag.textContent = "No ar"; t.appendChild(tag); }
-      const s = document.createElement("small"); s.textContent = [p.quadro, p.estilo, p.locutor].filter(Boolean).join(" · ");
-      txt.appendChild(t); txt.appendChild(s);
-      row.appendChild(hora); row.appendChild(foto); row.appendChild(txt);
-      lista.appendChild(row);
-    });
-  }
-
-  function renderLocutores(){
-    const ul = $("locLista"); ul.innerHTML = "";
-    locutores.forEach((l, i) => {
-      const li = document.createElement("li"); li.style.margin = "6px 0";
-      li.appendChild(document.createTextNode(l.nome + (l.foto ? " (com foto)" : " (sem foto)") + " "));
-      const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover"; b.style.padding = "4px 10px";
-      b.onclick = () => { locutores.splice(i, 1); renderLocutores(); };
-      li.appendChild(b); ul.appendChild(li);
-    });
-    const sel = $("progLocutor"); const atual = sel.value; sel.innerHTML = "";
-    const vazio = document.createElement("option"); vazio.value = ""; vazio.textContent = "(sem locutor)"; sel.appendChild(vazio);
-    locutores.forEach(l => { const o = document.createElement("option"); o.value = l.nome; o.textContent = l.nome; sel.appendChild(o); });
-    sel.value = atual || "";
-  }
-
-  function renderProgAdmin(){
-    const ul = $("progAdminLista"); ul.innerHTML = "";
-    programacao.forEach((p, i) => {
-      const li = document.createElement("li"); li.style.margin = "6px 0";
-      li.appendChild(document.createTextNode(p.horario + " · " + p.programa + " · " + (p.estilo || "") + " · " + (p.locutor || "sem locutor") + (p.quadro ? " · " + p.quadro : "") + " · " + descrProg(p) + " "));
-      const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover"; b.style.padding = "4px 10px";
-      b.onclick = () => { programacao.splice(i, 1); renderProgAdmin(); };
-      li.appendChild(b); ul.appendChild(li);
-    });
-    const se = $("progEstilo"); const atual = se.value; se.innerHTML = "";
-    GENEROS.forEach(g => { const o = document.createElement("option"); o.value = g; o.textContent = g; se.appendChild(o); });
-    se.value = atual || "Variado";
-  }
-
-  function ajustarCamposProg(){
-    const t = $("progTipo").value;
-    $("progDiaSemana").parentElement.style.display = t === "semanal" ? "grid" : "none";
-    $("progData").parentElement.style.display = t === "data" ? "grid" : "none";
-  }
-  DIAS_LONGO.forEach((d, i) => { const o = document.createElement("option"); o.value = i; o.textContent = d; $("progDiaSemana").appendChild(o); });
-  $("progTipo").addEventListener("change", ajustarCamposProg);
-  ajustarCamposProg();
-
-  $("calPrev").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() - 1, 1); renderProgramacao(); };
-  $("calNext").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + 1, 1); renderProgramacao(); };
-  setInterval(() => { renderProgramacao(); sincronizarGenero(); }, 60000);
-
-  $("locFotoArq").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if(!file) return;
-    locFotoNova = await reduzirImagem(file, 300, "image/jpeg");
-    $("msg").textContent = "Foto do locutor pronta. Clique em Adicionar locutor e depois em Salvar e publicar.";
-  });
-
-  $("locAdd").onclick = () => {
-    const nome = $("locNome").value.trim();
-    if(!nome){ $("msg").textContent = "Informe o nome do locutor."; return; }
-    if(locutores.some(l => l.nome === nome)){ $("msg").textContent = "Já existe um locutor com esse nome."; return; }
-    locutores.push({nome: nome, foto: locFotoNova || ""});
-    locFotoNova = null; $("locNome").value = ""; $("locFotoArq").value = "";
-    renderLocutores();
-    $("msg").textContent = "Locutor adicionado. Clique em Salvar e publicar.";
-  };
-
-  $("progAdd").onclick = () => {
-    const tipo = $("progTipo").value;
-    const horario = $("progHora").value;
-    const programa = $("progPrograma").value.trim();
-    if(!horario || !programa){ $("msg").textContent = "Informe o horário e o nome do programa."; return; }
-    if(tipo === "data" && !$("progData").value){ $("msg").textContent = "Escolha a data do programa."; return; }
-    programacao.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      tipo: tipo,
-      diaSemana: Number($("progDiaSemana").value),
-      data: $("progData").value,
-      horario: horario,
-      programa: programa,
-      estilo: $("progEstilo").value,
-      locutor: $("progLocutor").value,
-      quadro: $("progQuadro").value
-    });
-    $("progPrograma").value = "";
-    renderProgAdmin();
-    renderProgramacao();
-    $("msg").textContent = "Programa adicionado. Clique em Salvar e publicar.";
-  };
-
-  let pingTimer = null;
-  function getSid(){
-    let s = null;
-    try { s = localStorage.getItem("metamorfose_sid"); } catch(e) {}
-    if(!s){
-      s = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
-      try { localStorage.setItem("metamorfose_sid", s); } catch(e) {}
-    }
-    return s;
-  }
-  function mostrarOuvintes(n){
-    $("ouvintes").textContent = n === 1 ? "1 pessoa ouvindo agora" : n + " pessoas ouvindo agora";
-  }
-  function atualizarOuvintes(){
-    fetch("/api/ping", {cache:"no-store"}).then(r => r.json()).then(j => mostrarOuvintes(j.ouvindo)).catch(() => {});
-  }
-  function iniciarPing(){
-    pararPing();
-    const sid = getSid();
-    const envia = () => fetch("/api/ping", {
-      method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({sid: sid})
-    }).then(r => r.json()).then(j => mostrarOuvintes(j.ouvindo)).catch(() => {});
-    envia();
-    pingTimer = setInterval(envia, 30000);
-  }
-  function pararPing(){
-    if(pingTimer){ clearInterval(pingTimer); pingTimer = null; }
-  }
-  function carregarAudiencia(){
-    if(!senhaAtual) return;
-    const el = $("audLista");
-    fetch("/api/ping?stats=1", {headers:{"x-admin-password": senhaAtual}, cache:"no-store"})
-      .then(r => r.json().then(j => ({ok: r.ok, j})))
-      .then(({ok, j}) => {
-        el.innerHTML = "";
-        if(!ok){ el.textContent = j.error || "Não foi possível carregar a audiência."; return; }
-        const agora = document.createElement("div");
-        agora.textContent = "Agora: " + j.agora + (j.agora === 1 ? " ouvinte" : " ouvintes") + " no site";
-        el.appendChild(agora);
-        if(!j.dias.length){ el.appendChild(document.createTextNode("Ainda não há dados de audiência.")); return; }
-        const ul = document.createElement("ul"); ul.style.padding = "0 0 0 18px"; ul.style.margin = "8px 0 0";
-        j.dias.forEach(d => {
-          const li = document.createElement("li");
-          li.textContent = dataBR(d.dia) + ": pico de " + d.pico + (d.pico === 1 ? " ouvinte" : " ouvintes");
-          ul.appendChild(li);
-        });
-        el.appendChild(ul);
-      })
-      .catch(() => { el.textContent = "Não foi possível carregar a audiência."; });
-  }
-  function applyPlayers(){
-    const topo = cfg.playerTopo !== false;
-    playBtn.parentElement.style.display = topo ? "" : "none";
-    status.style.display = topo ? "" : "none";
-    $("youtube").style.display = cfg.exibirYoutube === false ? "none" : "";
-    $("liveTop").style.display = topo ? "" : "none";
-    $("barra").hidden = !topo;
-    document.body.classList.toggle("com-barra", topo);
-    syncBotoes();
-    mostrarVinheta();
-  }
-
-  const VINHETAS_PADRAO = [
-    "Toda história muda de forma. Ouça a sua.",
-    "Quem se transforma nunca fica parado.",
-    "Aqui o ar muda de cor a cada hora."
-  ];
-  let vinhetaIdx = 0;
-  function listaVinhetas(){
-    return (cfg.vinhetas && cfg.vinhetas.length) ? cfg.vinhetas : VINHETAS_PADRAO;
-  }
-  function mostrarVinheta(){
-    const l = listaVinhetas();
-    $("vinheta").textContent = l[vinhetaIdx % l.length];
-  }
-  setInterval(() => {
-    vinhetaIdx = (vinhetaIdx + 1) % listaVinhetas().length;
-    mostrarVinheta();
-  }, 6000);
-
-  function renderCaster(){
-    const pc = $("playerCaster"), box = $("casterBox");
-    if(!(cfg.live && cfg.casterEmbed && cfg.playerCaster !== false)){
-      pc.style.display = "none"; box.innerHTML = ""; box.dataset.code = ""; return;
-    }
-    pc.style.display = "block";
-    if(box.dataset.code === cfg.casterEmbed) return;
-    box.innerHTML = ""; box.dataset.code = cfg.casterEmbed;
-    const tmp = document.createElement("div");
-    tmp.innerHTML = cfg.casterEmbed;
-    const scripts = Array.from(tmp.querySelectorAll("script"));
-    scripts.forEach(s => s.remove());
-    while(tmp.firstChild) box.appendChild(tmp.firstChild);
-    scripts.forEach(s => {
-      const n = document.createElement("script");
-      if(s.src) n.src = s.src; else n.textContent = s.textContent;
-      document.body.appendChild(n);
-    });
-  }
-
-  $("audAtualizar").onclick = carregarAudiencia;
-  atualizarOuvintes();
-  setInterval(atualizarOuvintes, 60000);
-
-  $("salvar").onclick = async () => {
-    const body = {
-      stream: $("cfgStream").value.trim(),
-      yt: $("cfgYt").value.trim(),
-      canal: $("cfgCanal").value.trim(),
-      locutor: $("cfgLocutor").value.trim() || "Locutor a definir",
-      programa: $("cfgPrograma").value.trim() || "Programa",
-      genero: $("cfgGenero").value,
-      foto: fotoNova !== null ? fotoNova : cfg.foto,
-      fotoOff: fotoOffNova !== null ? fotoOffNova : cfg.fotoOff,
-      live: $("cfgLive").checked,
-      patrocinadores: patro,
-      radios: radios,
-      radio24: $("cfgRadio24").value,
-      locutores: locutores,
-      programacao: programacao,
-      casterEmbed: $("cfgCasterEmbed").value.trim(),
-      playerTopo: $("cfgPlayerTopo").checked,
-      playerCaster: $("cfgPlayerCaster").checked,
-      exibirYoutube: $("cfgExibirYoutube").checked,
-      vinhetas: $("cfgVinhetas").value.split("\n").map(s => s.trim()).filter(Boolean),
-      autoPlay: $("cfgAutoPlay").checked
-    };
-    if(body.yt && !youtubeId(body.yt)){
-      $("msg").textContent = "Link do YouTube não reconhecido. Use um link de vídeo ou de live.";
-      return;
-    }
-    $("salvar").disabled = true;
-    $("msg").textContent = "Salvando...";
-    try{
-      const r = await fetch("/api/config", {
-        method:"POST",
-        headers:{"Content-Type":"application/json", "x-admin-password": senhaAtual},
-        body: JSON.stringify(body)
-      });
-      const j = await r.json().catch(() => ({}));
-      if(r.ok){
-        fotoNova = null; fotoOffNova = null;
-        await carregar();
-        preencherAdmin();
-        $("msg").textContent = "Salvo. Os visitantes já veem as novas informações.";
-      } else {
-        $("msg").textContent = j.error || "Não foi possível salvar.";
-      }
-    }catch(err){
-      $("msg").textContent = "Não foi possível conectar ao servidor.";
-    }finally{
-      $("salvar").disabled = false;
-    }
-  };
-
-  $("sair").onclick = () => {
-    senhaAtual = ""; fotoNova = null; fotoOffNova = null; locFotoNova = null;
-    $("painel").style.display = "none";
-    $("senha").value = "";
-    $("msg").textContent = "Você saiu do painel.";
-  };
-
-  renderSponsors();
-  carregar();
-})();
-</script>
 </body>
 </html>
