@@ -20,7 +20,11 @@ const DEFAULTS = {
   playerCaster: true,
   exibirYoutube: true,
   autoPlay: true,
-  vinhetas: []
+  vinhetas: [],
+  feeds: [],
+  noticias: [],
+  exibirNoticias: true,
+  exibirAnuncios: false
 };
 
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -74,6 +78,17 @@ function limpar(body) {
       }));
     } else if (k === 'vinhetas') {
       out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 20).map(s => String(s || '').slice(0, 140)).filter(Boolean);
+    } else if (k === 'feeds') {
+      out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 20).map(u => String(u || '').trim().slice(0, 300)).filter(u => /^https?:\/\//.test(u));
+    } else if (k === 'noticias') {
+      out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 50).map(n => ({
+        titulo: String((n && n.titulo) || '').slice(0, 160),
+        resumo: String((n && n.resumo) || '').slice(0, 300),
+        link: String((n && n.link) || '').slice(0, 500),
+        fonte: String((n && n.fonte) || '').slice(0, 80),
+        categoria: String((n && n.categoria) || '').slice(0, 40),
+        quando: String((n && n.quando) || '').slice(0, 40)
+      })).filter(n => n.titulo);
     } else if (k === 'casterEmbed') {
       out[k] = String(body[k] || '').slice(0, 3000);
     } else if (k === 'fotoOff') {
