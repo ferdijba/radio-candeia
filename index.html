@@ -225,33 +225,71 @@ body.menu-aberto .veu{display:block}
   .hamb{display:inline-block}
   .ticker,.barra{left:0 !important}
 }
+
+/* ===== acabamento final do layout ===== */
+.side a.item-menu{padding:9px 10px;color:#cfcfdc;font-weight:600}
+.side a.item-menu.on,.side a.item-menu:hover{background:var(--panel2);color:var(--gold)}
+.side .ic{display:inline-flex;align-items:center;justify-content:center;width:20px;flex:0 0 20px;color:var(--gold)}
+.side summary{color:#7d7d91;font-size:10.5px;letter-spacing:1.8px}
+.side-logo strong{font-size:15px;letter-spacing:.2px}
+.side-logo small{font-size:10px;letter-spacing:1.4px}
+.side-mini{font-size:11px;letter-spacing:.4px}
+header{padding:12px 26px;gap:12px;justify-content:flex-end;background:rgba(21,21,29,.92);backdrop-filter:blur(8px)}
+header .data{margin-right:auto;color:var(--muted);font-size:13px;text-transform:capitalize;letter-spacing:.3px}
+header .btn.live{box-shadow:0 0 22px rgba(212,87,43,.35)}
+main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.col-principal,.col-lado{display:flex;flex-direction:column;gap:22px;min-width:0}
+.col-lado{gap:18px}
+#admin{grid-column:1/-1}
+.painel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.sec-titulo{margin:0 0 14px;font-size:12px;letter-spacing:2.2px;color:var(--muted);text-transform:uppercase;font-weight:800}
+.hero{border-radius:20px;padding:22px;background:linear-gradient(160deg,#1b1b26,#12121a)}
+.nots{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.not{transition:border-color .2s,transform .2s}
+.not:hover{border-color:#3d3d52;transform:translateY(-2px)}
+.not-cat{background:linear-gradient(90deg,var(--gold),var(--red));color:#fff}
+.anuncio{min-height:90px;background:#101017;border:1px dashed #33334a;letter-spacing:2px;font-size:10px;color:#6f6f84}
+.anuncio.quadrado{min-height:260px}
+.prog-row{border-radius:12px}
+.genres{display:flex;flex-wrap:wrap;gap:8px}
+.ticker .trilha{font-size:14px}
+@media(max-width:1100px){
+  main{grid-template-columns:minmax(0,1fr) 300px}
+}
+@media(max-width:860px){
+  main{grid-template-columns:minmax(0,1fr);padding:14px 14px 160px}
+  .col-lado{order:2}
+  header{padding:10px 14px}
+  header .data{display:none}
+  .hamb{display:inline-block}
+  #admin{grid-column:1}
+}
 </style>
 </head>
 <body>
 <aside class="side" id="menuLateral">
   <div class="side-logo">
     <div class="mark">M</div>
-    <div><strong>Rádio Metamorfose Web</strong><small>24 HORAS · TODOS OS ESTILOS</small></div>
+    <div><strong>Metamorfose Web</strong><small>WEB RÁDIO · 24 HORAS</small></div>
   </div>
-  <button class="recolher" id="recolher" aria-label="Recolher menu"><span>◀ Recolher</span> ☰</button>
 
   <details class="grupo" open>
-    <summary><span>Rádio</span></summary>
-    <a class="item-menu" href="#ao-vivo"><span class="ic">🎙️</span><span class="txt">Ao vivo</span></a>
-    <a class="item-menu" href="#programacao"><span class="ic">🗓️</span><span class="txt">Programação</span></a>
-    <a class="item-menu" href="#generos"><span class="ic">🎵</span><span class="txt">Estilos</span></a>
+    <summary>Rádio</summary>
+    <a class="item-menu" href="#ao-vivo"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span><span class="txt">Ao vivo</span></a>
+    <a class="item-menu" href="#programacao"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="txt">Programação</span></a>
+    <a class="item-menu" href="#generos"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span class="txt">Estilos</span></a>
   </details>
 
   <details class="grupo" open>
-    <summary><span>Conteúdo</span></summary>
-    <a class="item-menu" href="#noticias"><span class="ic">📰</span><span class="txt">Notícias</span></a>
-    <a class="item-menu" href="#youtube"><span class="ic">📺</span><span class="txt">YouTube</span></a>
+    <summary>Conteúdo</summary>
+    <a class="item-menu" href="#noticias"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg></span><span class="txt">Notícias</span></a>
+    <a class="item-menu" href="#youtube"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><span class="txt">YouTube</span></a>
   </details>
 
   <details class="grupo">
-    <summary><span>Parceiros</span></summary>
-    <a class="item-menu" href="#anuncie"><span class="ic">📢</span><span class="txt">Anuncie</span></a>
-    <a class="item-menu" href="#admin"><span class="ic">⚙️</span><span class="txt">Admin</span></a>
+    <summary>Parceiros</summary>
+    <a class="item-menu" href="#anuncie"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l7 4V6L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span><span class="txt">Anuncie</span></a>
+    <a class="item-menu" href="#admin"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="txt">Admin</span></a>
   </details>
 
   <div class="side-mini">Rádio Metamorfose Web</div>
@@ -260,25 +298,13 @@ body.menu-aberto .veu{display:block}
 <div class="topbar"></div>
 <header>
   <button class="hamb" id="hamb" aria-label="Abrir menu">☰</button>
-  <div class="brand">
-    <div class="mark">M</div>
-    <div>
-      <h1>Rádio <em>Metamorfose Web</em></h1>
-      <small>WEB RÁDIO · 24 HORAS · TODOS OS ESTILOS</small>
-    </div>
-  </div>
-  <nav>
-    <a href="#ao-vivo">Ao vivo</a>
-    <a href="#generos">Gêneros</a>
-    <a href="#programacao">Programação</a>
-    <a href="#anuncie">Anuncie</a>
-  </nav>
+  <span class="data" id="dataHoje"></span>
   <button class="btn live" id="liveTop">&#9654; Rádio ao vivo</button>
   <button class="btn alt" id="toggleAdmin">Admin</button>
 </header>
-
 <main>
-  <section class="hero" id="ao-vivo">
+  <div class="col-principal">
+    <section class="hero" id="ao-vivo">
     <div class="photo">
       <img id="foto" alt="Foto do locutor">
       <div class="initials" id="initials">RC</div>
@@ -300,7 +326,19 @@ body.menu-aberto .veu{display:block}
     </div>
   </section>
 
-  <section class="video" id="youtube">
+    <section class="section" id="noticias">
+      <h3 class="sec-titulo">Notícias</h3>
+      <div class="nots" id="notsGrade"></div>
+      <div class="hint" id="notsInfo"></div>
+      <div class="anuncio" id="anuncioBanner" hidden>Publicidade</div>
+    </section>
+
+    <section class="section" id="generos">
+      <h3 class="sec-titulo">Estilos musicais</h3>
+      <div class="genres" id="chips"></div>
+    </section>
+
+    <section class="video" id="youtube">
     <h3>Transmissão ao vivo no YouTube</h3>
     <div class="frame" id="frame">
       <div class="empty" id="frameEmpty">A transmissão do YouTube aparece aqui quando o locutor estiver no ar.</div>
@@ -310,37 +348,30 @@ body.menu-aberto .veu{display:block}
     </div>
   </section>
 
-  <section class="section" id="playerCaster" style="display:none">
+    <section class="section" id="playerCaster" style="display:none">
     <h3>Ouça ao vivo pelo player</h3>
     <div id="casterBox"></div>
   </section>
+  </div>
 
-  <section class="section" id="noticias">
-    <h3 style="margin:0 0 14px;font-size:14px;letter-spacing:2px;color:var(--muted);text-transform:uppercase">Notícias</h3>
-    <div class="nots" id="notsGrade"></div>
-    <div class="hint" id="notsInfo"></div>
-    <div class="anuncio" id="anuncioBanner" hidden style="margin-top:16px">Espaço de anúncio · Google AdSense</div>
-  </section>
+  <aside class="col-lado">
+    <section class="painel" id="programacao">
+      <h3 class="sec-titulo">Programação</h3>
+      <div class="cal-head"><button class="btn alt" type="button" id="calPrev">&#8249;</button><strong id="calMes"></strong><button class="btn alt" type="button" id="calNext">&#8250;</button></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-dia" id="calDia"></div>
+      <div id="progLista"></div>
+    </section>
 
-  <section id="generos">
-    <h3 style="margin:0 0 14px;font-size:14px;letter-spacing:2px;color:var(--muted);text-transform:uppercase">Estilos musicais</h3>
-    <div class="genres" id="chips"></div>
-  </section>
+    <div class="anuncio quadrado" id="anuncioQuadrado">Publicidade</div>
 
-  <section class="section" id="programacao">
-    <h3>Programação</h3>
-    <div class="cal-head"><button class="btn alt" type="button" id="calPrev">&#8249;</button><strong id="calMes"></strong><button class="btn alt" type="button" id="calNext">&#8250;</button></div>
-    <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-dia" id="calDia"></div>
-    <div id="progLista"></div>
-  </section>
+    <section class="painel" id="anuncie">
+      <h3 class="sec-titulo">Parceiros</h3>
+      <div class="sponsors" id="sponsors"></div>
+    </section>
+  </aside>
 
-  <section id="anuncie">
-    <h3 style="margin:0 0 14px;font-size:14px;letter-spacing:2px;color:var(--muted);text-transform:uppercase">Parceiros e anunciantes</h3>
-    <div class="sponsors" id="sponsors"></div>
-  </section>
-
-  <section class="section" id="admin">
+  <section class="section admin-wrap" id="admin">
     <h3>Área do administrador</h3>
     <form id="loginForm" class="grid2" autocomplete="on">
       <label>Senha<input type="password" id="senha" name="senha" placeholder="digite a senha e pressione Enter"></label>
@@ -661,7 +692,7 @@ body.menu-aberto .veu{display:block}
   let noticiasManuais = [];
   $("hamb").onclick = () => document.body.classList.toggle("menu-aberto");
   $("veu").onclick = () => document.body.classList.remove("menu-aberto");
-  $("recolher").onclick = () => document.body.classList.toggle("recolhido");
+  $("dataHoje").textContent = new Date().toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long"});
   document.querySelectorAll("#menuLateral a").forEach(a => a.addEventListener("click", () => document.body.classList.remove("menu-aberto")));
 
   function seguroLink(l){ return /^https?:\/\//.test(l || "") ? l : ""; }
