@@ -65,7 +65,12 @@ function limpar(body) {
     } else if (k === 'locutores') {
       out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 40).map(l => ({
         nome: String((l && l.nome) || '').slice(0, 80),
-        foto: (l && typeof l.foto === 'string' && l.foto.startsWith('data:image/') && l.foto.length <= 150000) ? l.foto : ''
+        foto: (l && typeof l.foto === 'string' && l.foto.startsWith('data:image/') && l.foto.length <= 150000) ? l.foto : '',
+        youtube: String((l && l.youtube) || '').slice(0, 200),
+        instagram: String((l && l.instagram) || '').slice(0, 200),
+        x: String((l && l.x) || '').slice(0, 200),
+        facebook: String((l && l.facebook) || '').slice(0, 200),
+        tiktok: String((l && l.tiktok) || '').slice(0, 200)
       }));
     } else if (k === 'programacao') {
       const TIPOS = ['diaria', 'semanal', 'data'];
