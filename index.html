@@ -9,84 +9,136 @@
   --bg:#0b0b10; --panel:#15151d; --panel2:#1d1d28; --line:#2a2a38;
   --ink:#f4f4f7; --muted:#9a9aab;
   --red:#d4572b; --blue:#7a3e1d; --gold:#f0b429;
+  --side:230px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font-family:"Helvetica Neue",Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:220px 1fr;grid-template-rows:auto 1fr auto;min-height:100vh}
+html,body{margin:0}
+body{font-family:"Helvetica Neue",Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:var(--side) minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh;transition:grid-template-columns .25s}
+body.recolhido{--side:76px}
 
 /* ----- barra lateral ----- */
-body>aside{grid-row:1/4;background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
-.logo{display:flex;align-items:center;gap:10px;margin-bottom:24px}
-.logo .mark{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:grid;place-items:center;font-weight:900;color:#fff}
+body>aside{grid-row:1/3;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding:0 6px}
+.logo .mark{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:grid;place-items:center;font-weight:900;color:#fff}
 .logo strong{display:block;font-size:14px}
 .logo small{color:var(--muted);font-size:11px;letter-spacing:1px}
-body>aside a{color:var(--ink);text-decoration:none;padding:11px 12px;border-radius:10px;font-weight:600;font-size:14px}
-aside a.on,aside a:hover{background:var(--panel2);color:var(--gold)}
-aside .sep{height:1px;background:var(--line);margin:12px 0}
-aside .mini{font-size:12px;color:var(--muted);margin-top:auto}
+.recolher{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 10px;cursor:pointer;margin:0 0 10px 6px;align-self:flex-start;font-size:13px}
+.grupo{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}
+.grupo summary{list-style:none;cursor:pointer;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;padding:10px 8px;display:flex;justify-content:space-between;align-items:center;user-select:none}
+.grupo summary::-webkit-details-marker{display:none}
+.grupo summary::after{content:"▾";transition:transform .2s}
+.grupo:not([open]) summary::after{transform:rotate(-90deg)}
+.grupo a{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;padding:10px 10px;border-radius:10px;font-weight:600;font-size:14px}
+.grupo a .ic{width:22px;text-align:center;flex:0 0 22px}
+.grupo a:hover,.grupo a.on{background:var(--panel2);color:var(--gold)}
+body.recolhido .txt,body.recolhido .logo div,body.recolhido .grupo summary span,body.recolhido .recolher span,body.recolhido .mini{display:none}
+body.recolhido .grupo summary{justify-content:center}
+body.recolhido .grupo summary::after{display:none}
+body.recolhido .grupo a{justify-content:center}
+body.recolhido .logo{justify-content:center}
+body.recolhido .recolher{align-self:center;margin-left:0}
+.mini{font-size:12px;color:var(--muted);margin-top:auto;padding:0 6px}
 
 /* ----- topo ----- */
-header{grid-column:2;display:flex;align-items:center;gap:14px;padding:14px 26px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.busca{flex:1;max-width:420px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;color:var(--muted);font-size:14px}
-.ao-vivo{margin-left:auto;background:var(--red);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:800;font-size:13px;letter-spacing:.5px;text-transform:uppercase}
-.admin{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px}
+header{grid-column:2;display:flex;align-items:center;gap:12px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;min-width:0}
+.hamb{display:none;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:16px;cursor:pointer}
+.busca{flex:1;min-width:0;max-width:420px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;color:var(--muted);font-size:14px}
+.ao-vivo{margin-left:auto;background:var(--red);color:#fff;border:0;border-radius:999px;padding:11px 18px;font-weight:800;font-size:13px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.admin{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:700;font-size:13px;white-space:nowrap}
 
 /* ----- conteúdo ----- */
-main{grid-column:2;padding:22px 26px 120px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
-.destaque{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+main{grid-column:2;padding:22px 24px 130px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start;min-width:0}
+.destaque{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .destaque .foto{min-height:300px;background:linear-gradient(160deg,#3a2415,#0b0b10 70%);position:relative;display:grid;place-items:center;color:var(--muted);font-size:14px}
 .destaque .foto .badge{position:absolute;top:16px;left:16px;background:rgba(10,12,10,.8);border:1px solid rgba(34,197,94,.5);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;letter-spacing:1.2px}
-.destaque .info{padding:28px;display:flex;flex-direction:column;gap:10px}
+.destaque .info{padding:26px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .destaque .info .tag{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:2px}
-.destaque h2{margin:0;font-size:34px;line-height:1.1}
+.destaque h2{margin:0;font-size:32px;line-height:1.1}
 .destaque p{color:var(--muted);margin:0;font-size:14px}
 .destaque .acoes{display:flex;gap:10px;margin-top:auto;flex-wrap:wrap}
-.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:13px;letter-spacing:.5px;text-transform:uppercase;background:var(--red);color:#fff}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:800;font-size:13px;letter-spacing:.5px;text-transform:uppercase;background:var(--red);color:#fff;cursor:pointer}
 .btn.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
 
-.secao{grid-column:1;display:flex;flex-direction:column;gap:14px}
-.secao h3{margin:0;font-size:13px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.secao{grid-column:1;display:flex;flex-direction:column;gap:14px;min-width:0}
+.secao h3,.painel h3{margin:0;font-size:13px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .secao h3 small{color:var(--muted);letter-spacing:0;text-transform:none;font-weight:600}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .card .img{height:120px;background:linear-gradient(135deg,#4a2a18,#15151d);position:relative}
 .card .img span{position:absolute;left:10px;bottom:10px;background:var(--gold);color:#111;font-size:11px;font-weight:800;padding:4px 8px;border-radius:6px}
-.card .txt{padding:14px;display:flex;flex-direction:column;gap:8px}
+.card .txt2{padding:14px;display:flex;flex-direction:column;gap:8px}
 .card h4{margin:0;font-size:15px;line-height:1.3}
 .card small{color:var(--muted);font-size:12px}
+.chip{padding:14px;text-align:center;font-weight:800;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
 
-main>aside.lado{grid-column:2;grid-row:auto;background:none;border:0;padding:0;display:flex;flex-direction:column;gap:14px}
+/* espaço de anúncio (AdSense) - placeholder */
+.anuncio{background:repeating-linear-gradient(45deg,var(--panel),var(--panel) 10px,var(--panel2) 10px,var(--panel2) 20px);border:1px dashed #3a3a4c;border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase;min-height:100px;text-align:center;padding:10px}
+.anuncio.banner{min-height:90px}
+.anuncio.quadrado{min-height:250px}
+
+aside.lado{grid-column:2;display:flex;flex-direction:column;gap:14px;min-width:0}
 .painel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.painel h3{margin:0 0 10px;font-size:13px;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase}
-.painel .campo{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--muted);font-size:13px;margin-bottom:8px}
-.painel .linha{display:flex;gap:8px}
-.painel .linha .campo{flex:1}
+.painel h3{margin:0 0 10px}
+.campo{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--muted);font-size:13px;margin-bottom:8px}
+.linha{display:flex;gap:8px;flex-wrap:wrap}
+.linha .campo{flex:1;min-width:120px}
 .item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
 .item small{color:var(--muted)}
 .item .x{color:var(--muted);cursor:pointer}
-
-.grade-prog{display:flex;flex-direction:column;gap:8px}
 .prog{display:grid;grid-template-columns:52px 1fr;gap:10px;font-size:13px;padding:8px;border-radius:10px}
 .prog.agora{background:rgba(34,197,94,.08);box-shadow:inset 3px 0 0 #22c55e}
 .prog b{color:var(--gold)}
 .prog small{display:block;color:var(--muted)}
 
-/* ----- faixa de notícias (rodando) ----- */
-.ticker{grid-column:1/-1;grid-row:3;position:fixed;left:220px;right:0;bottom:72px;height:40px;background:var(--gold);color:#111;display:flex;align-items:center;overflow:hidden;z-index:6}
-.ticker .rotulo{background:#111;color:var(--gold);font-weight:900;font-size:12px;letter-spacing:1.5px;padding:0 16px;height:100%;display:flex;align-items:center;flex:0 0 auto}
+/* ----- faixa de notícias ----- */
+.ticker{position:fixed;left:var(--side);right:0;bottom:72px;height:40px;background:var(--gold);color:#111;display:flex;align-items:center;overflow:hidden;z-index:6;transition:left .25s}
+.ticker .rotulo{background:#111;color:var(--gold);font-weight:900;font-size:12px;letter-spacing:1.5px;padding:0 16px;height:100%;display:flex;align-items:center;flex:0 0 auto;position:relative;z-index:1}
+.ticker .janela{flex:1;min-width:0;overflow:hidden;height:100%;display:flex;align-items:center}
 .ticker .trilha{white-space:nowrap;display:inline-block;padding-left:100%;animation:corre 38s linear infinite;font-weight:700;font-size:14px}
 .ticker .trilha em{font-style:normal;margin:0 28px;color:#5a2410}
 @keyframes corre{to{transform:translateX(-100%)}}
 
 /* ----- barra do player ----- */
-.barra{position:fixed;left:220px;right:0;bottom:0;height:72px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 22px;z-index:7}
-.barra .play{width:50px;height:50px;border-radius:50%;background:var(--red);border:0;color:#fff;font-size:18px}
-.barra .eq{display:flex;gap:4px;align-items:flex-end;height:26px}
+.barra{position:fixed;left:var(--side);right:0;bottom:0;height:72px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 20px;z-index:7;transition:left .25s}
+.barra .play{width:50px;height:50px;flex:0 0 50px;border-radius:50%;background:var(--red);border:0;color:#fff;font-size:18px}
+.barra .eq{display:flex;gap:4px;align-items:flex-end;height:26px;flex:0 0 auto}
 .barra .eq span{width:6px;height:10px;background:linear-gradient(180deg,#ffb36b,var(--red));border-radius:3px}
 .barra .nome{flex:1;min-width:0}
-.barra .nome strong{display:block;font-size:14px}
+.barra .nome strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .barra .nome small{color:var(--muted);font-size:12px}
-.barra .vol{width:140px;accent-color:var(--red)}
+.barra .vol{width:130px;accent-color:var(--red)}
+
+/* ----- celular / tablet ----- */
+@media (max-width:860px){
+  body{grid-template-columns:minmax(0,1fr)}
+  body>aside{position:fixed;left:0;top:0;width:280px;height:100vh;z-index:40;transform:translateX(-100%);transition:transform .25s;box-shadow:8px 0 30px rgba(0,0,0,.5)}
+  body.menu-aberto>aside{transform:none}
+  body.recolhido{--side:0px}
+  .recolher{display:none}
+  header{grid-column:1;padding:10px 14px;gap:8px}
+  .hamb{display:inline-block}
+  .busca{display:none}
+  .admin{padding:9px 12px}
+  .ao-vivo{padding:9px 12px;font-size:12px}
+  main{grid-column:1;grid-template-columns:minmax(0,1fr);padding:16px 14px 150px}
+  aside.lado{grid-column:1}
+  .destaque{grid-template-columns:minmax(0,1fr)}
+  .destaque .foto{min-height:220px}
+  .destaque h2{font-size:26px}
+  .ticker{left:0}
+  .barra{left:0;padding:0 12px;gap:10px}
+  .barra .vol{display:none}
+  .barra .eq{display:none}
+  .barra .nome small{display:none}
+  .grade{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  .recolher-mob{display:block}
+}
+@media (min-width:861px){
+  .recolher-mob{display:none}
+  body.menu-aberto>aside{transform:none}
+}
+body.menu-aberto::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30}
+@media (min-width:861px){body.menu-aberto::after{display:none}}
 </style>
 </head>
 <body>
@@ -96,24 +148,41 @@ main>aside.lado{grid-column:2;grid-row:auto;background:none;border:0;padding:0;d
     <div class="mark">M</div>
     <div><strong>Rádio Metamorfose Web</strong><small>24 HORAS · TODOS OS ESTILOS</small></div>
   </div>
-  <a class="on" href="#">Início</a>
-  <a href="#noticias">Notícias</a>
-  <a href="#generos">Gêneros</a>
-  <a href="#programacao">Programação</a>
-  <a href="#locutores">Locutores</a>
-  <a href="#anuncie">Anuncie</a>
-  <div class="sep"></div>
+  <button class="recolher" id="recolher" aria-label="Recolher menu"><span>◀ Recolher</span> ☰</button>
+
+  <details class="grupo" open>
+    <summary><span>Rádio</span></summary>
+    <a class="on" href="#"><span class="ic">🏠</span><span class="txt">Início</span></a>
+    <a href="#ao-vivo"><span class="ic">🎙️</span><span class="txt">Ao vivo</span></a>
+    <a href="#programacao"><span class="ic">🗓️</span><span class="txt">Programação</span></a>
+    <a href="#locutores"><span class="ic">👤</span><span class="txt">Locutores</span></a>
+  </details>
+
+  <details class="grupo" open>
+    <summary><span>Conteúdo</span></summary>
+    <a href="#noticias"><span class="ic">📰</span><span class="txt">Notícias</span></a>
+    <a href="#generos"><span class="ic">🎵</span><span class="txt">Gêneros</span></a>
+    <a href="#"><span class="ic">🔎</span><span class="txt">Buscar</span></a>
+  </details>
+
+  <details class="grupo">
+    <summary><span>Parceiros</span></summary>
+    <a href="#anuncie"><span class="ic">📢</span><span class="txt">Anuncie</span></a>
+    <a href="#"><span class="ic">⚙️</span><span class="txt">Admin</span></a>
+  </details>
+
   <div class="mini">Visual do esboço. Os dados são de exemplo.</div>
 </aside>
 
 <header>
+  <button class="hamb" id="hamb" aria-label="Abrir menu">☰</button>
   <div class="busca">Buscar notícias, programas, locutores…</div>
   <button class="ao-vivo">● Rádio ao vivo</button>
   <button class="admin">Admin</button>
 </header>
 
 <main>
-  <section class="destaque">
+  <section class="destaque" id="ao-vivo">
     <div class="foto">
       <div class="badge">● NO AR AGORA</div>
       <span>foto do locutor (ao vivo)</span>
@@ -133,34 +202,35 @@ main>aside.lado{grid-column:2;grid-row:auto;background:none;border:0;padding:0;d
   <section class="secao" id="noticias">
     <h3>Notícias <small>atualizado há 10 min · fonte: painel</small></h3>
     <div class="grade">
-      <article class="card"><div class="img"><span>POLÍTICA</span></div><div class="txt"><h4>Exemplo de manchete em destaque para o público</h4><small>Fonte: Agência X · há 25 min</small></div></article>
-      <article class="card"><div class="img" style="background:linear-gradient(135deg,#2a3a1c,#15151d)"><span>ECONOMIA</span></div><div class="txt"><h4>Outra notícia de exemplo com resumo curto</h4><small>Fonte: Portal Y · há 1 h</small></div></article>
-      <article class="card"><div class="img" style="background:linear-gradient(135deg,#3a1c2a,#15151d)"><span>CULTURA</span></div><div class="txt"><h4>Show da região tem ingressos esgotados</h4><small>Fonte: Local Z · há 2 h</small></div></article>
-      <article class="card"><div class="img" style="background:linear-gradient(135deg,#1c2a3a,#15151d)"><span>ESPORTE</span></div><div class="txt"><h4>Jogo decisivo acontece neste fim de semana</h4><small>Fonte: Esporte W · há 3 h</small></div></article>
+      <article class="card"><div class="img"><span>POLÍTICA</span></div><div class="txt2"><h4>Exemplo de manchete em destaque para o público</h4><small>Fonte: Agência X · há 25 min</small></div></article>
+      <article class="card"><div class="img" style="background:linear-gradient(135deg,#2a3a1c,#15151d)"><span>ECONOMIA</span></div><div class="txt2"><h4>Outra notícia de exemplo com resumo curto</h4><small>Fonte: Portal Y · há 1 h</small></div></article>
+      <article class="card"><div class="img" style="background:linear-gradient(135deg,#3a1c2a,#15151d)"><span>CULTURA</span></div><div class="txt2"><h4>Show da região tem ingressos esgotados</h4><small>Fonte: Local Z · há 2 h</small></div></article>
+      <article class="card"><div class="img" style="background:linear-gradient(135deg,#1c2a3a,#15151d)"><span>ESPORTE</span></div><div class="txt2"><h4>Jogo decisivo acontece neste fim de semana</h4><small>Fonte: Esporte W · há 3 h</small></div></article>
     </div>
+    <div class="anuncio banner">Espaço de anúncio · Google AdSense (banner)</div>
   </section>
 
   <section class="secao" id="generos">
     <h3>Estilos musicais</h3>
-    <div class="grade" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">
-      <div class="card" style="padding:14px;text-align:center;font-weight:800">Sertanejo</div>
-      <div class="card" style="padding:14px;text-align:center;font-weight:800">Pop</div>
-      <div class="card" style="padding:14px;text-align:center;font-weight:800">MPB</div>
-      <div class="card" style="padding:14px;text-align:center;font-weight:800">Rock</div>
-      <div class="card" style="padding:14px;text-align:center;font-weight:800">Funk</div>
-      <div class="card" style="padding:14px;text-align:center;font-weight:800">Gospel</div>
+    <div class="grade" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">
+      <div class="chip">Sertanejo</div>
+      <div class="chip">Pop</div>
+      <div class="chip">MPB</div>
+      <div class="chip">Rock</div>
+      <div class="chip">Funk</div>
+      <div class="chip">Gospel</div>
     </div>
   </section>
 
   <aside class="lado" id="programacao">
     <div class="painel">
       <h3>Programação de hoje</h3>
-      <div class="grade-prog">
-        <div class="prog"><b>00:00</b><div>Love songs Candeia<small>Variado · Kako Bromer</small></div></div>
-        <div class="prog agora"><b>06:00</b><div>Bom dia Candeia <small>Sertanejo · Kako Bromer · NO AR</small></div></div>
-        <div class="prog"><b>12:00</b><div>Tarde no ar<small>Pop · a definir</small></div></div>
-      </div>
+      <div class="prog"><b>00:00</b><div>Love songs Candeia<small>Variado · Kako Bromer</small></div></div>
+      <div class="prog agora"><b>06:00</b><div>Bom dia Candeia<small>Sertanejo · Kako Bromer · NO AR</small></div></div>
+      <div class="prog"><b>12:00</b><div>Tarde no ar<small>Pop · a definir</small></div></div>
     </div>
+
+    <div class="anuncio quadrado">Espaço de anúncio · Google AdSense (retângulo)</div>
 
     <div class="painel" id="admin-noticias">
       <h3>Painel de notícias</h3>
@@ -175,9 +245,8 @@ main>aside.lado{grid-column:2;grid-row:auto;background:none;border:0;padding:0;d
       </div>
       <div class="item"><span>Exemplo de notícia cadastrada<br><small>Agência X · agora</small></span><span class="x">✕</span></div>
       <div class="item"><span>Outra notícia manual<br><small>Portal Y · 1 h</small></span><span class="x">✕</span></div>
-      <div class="sep" style="height:1px;background:var(--line);margin:12px 0"></div>
-      <h3 style="margin-top:4px">Importar de um site</h3>
-      <div class="campo">Endereço do feed RSS do site de notícias</div>
+      <h3 style="margin-top:16px">Importar de um site</h3>
+      <div class="campo" style="margin-top:8px">Endereço do feed RSS do site de notícias</div>
       <div class="linha">
         <button class="btn alt" style="flex:1;padding:10px">Buscar últimas</button>
         <button class="btn" style="flex:1;padding:10px">Publicar</button>
@@ -198,8 +267,10 @@ main>aside.lado{grid-column:2;grid-row:auto;background:none;border:0;padding:0;d
 
 <div class="ticker">
   <div class="rotulo">ÚLTIMAS</div>
-  <div class="trilha">
-    Exemplo de manchete em destaque <em>●</em> Outra notícia de exemplo com resumo curto <em>●</em> Show da região tem ingressos esgotados <em>●</em> Jogo decisivo acontece neste fim de semana <em>●</em>
+  <div class="janela">
+    <div class="trilha">
+      Exemplo de manchete em destaque <em>●</em> Outra notícia de exemplo com resumo curto <em>●</em> Show da região tem ingressos esgotados <em>●</em> Jogo decisivo acontece neste fim de semana <em>●</em>
+    </div>
   </div>
 </div>
 
@@ -210,5 +281,19 @@ main>aside.lado{grid-column:2;grid-row:auto;background:none;border:0;padding:0;d
   <input class="vol" type="range" min="0" max="1" step="0.05" value="0.8">
 </div>
 
+<script>
+  const corpo = document.body;
+  document.getElementById("recolher").onclick = () => corpo.classList.toggle("recolhido");
+  document.getElementById("hamb").onclick = () => corpo.classList.toggle("menu-aberto");
+  corpo.addEventListener("click", e => {
+    if(corpo.classList.contains("menu-aberto") && e.target.closest("body>aside a")) corpo.classList.remove("menu-aberto");
+  });
+  document.querySelector("body>aside").addEventListener("click", e => {
+    if(window.innerWidth <= 860 && e.target.closest("a")) corpo.classList.remove("menu-aberto");
+  });
+  corpo.addEventListener("click", e => {
+    if(corpo.classList.contains("menu-aberto") && !e.target.closest("body>aside") && !e.target.closest("#hamb")) corpo.classList.remove("menu-aberto");
+  });
+</script>
 </body>
 </html>
