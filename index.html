@@ -9,16 +9,16 @@
 :root{
   --bg:#0b0b10; --panel:#15151d; --panel2:#1d1d28; --line:#2a2a38;
   --ink:#f4f4f7; --muted:#9a9aab;
-  --red:#e63946; --blue:#2563eb; --gold:#f5b700;
+  --red:#d4572b; --blue:#7a3e1d; --gold:#f0b429;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:"Helvetica Neue",Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
 a{color:inherit}
-.topbar{background:linear-gradient(90deg,var(--red),#b5202c 50%,var(--blue));height:6px}
+.topbar{background:linear-gradient(90deg,var(--gold),var(--red) 50%,var(--blue));height:6px}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 28px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
-.brand .mark{width:44px;height:44px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
+.brand .mark{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
 .brand h1{margin:0;font-size:22px;letter-spacing:1px;text-transform:uppercase}
 .brand h1 em{font-style:normal;color:var(--gold)}
 .brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:.5px}
@@ -52,7 +52,7 @@ main>*{min-width:0;max-width:100%}
 .genre{display:inline-block;align-self:flex-start;background:var(--panel2);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13px}
 .eq{display:flex;gap:4px;align-items:flex-end;height:36px}
 .eq{height:44px;gap:5px}
-.eq span{width:7px;background:linear-gradient(180deg,#ff6b6b,var(--red) 55%,#7a1520);border-radius:4px;height:8px;box-shadow:0 0 10px rgba(230,57,70,.35);transition:height .3s}
+.eq span{width:7px;background:linear-gradient(180deg,#ffb36b,var(--red) 55%,#5a2410);border-radius:4px;height:8px;box-shadow:0 0 10px rgba(212,87,43,.35);transition:height .3s}
 .eq.playing span{animation:eq .9s ease-in-out infinite}
 .eq.playing span:nth-child(odd){animation-duration:.7s}
 .eq span:nth-child(2){animation-delay:.15s}.eq span:nth-child(3){animation-delay:.3s}.eq span:nth-child(4){animation-delay:.45s}.eq span:nth-child(5){animation-delay:.6s}
@@ -151,7 +151,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
 <div class="topbar"></div>
 <header>
   <div class="brand">
-    <div class="mark">C</div>
+    <div class="mark">M</div>
     <div>
       <h1>Rádio <em>Metamorfose Web</em></h1>
       <small>WEB RÁDIO · 24 HORAS · TODOS OS ESTILOS</small>
