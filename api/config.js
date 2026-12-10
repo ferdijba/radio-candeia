@@ -15,7 +15,10 @@ const DEFAULTS = {
   radio24: '',
   locutores: [],
   programacao: [],
-  casterEmbed: ''
+  casterEmbed: '',
+  playerTopo: true,
+  playerCaster: true,
+  autoPlay: true
 };
 
 const MAX_BYTES = 3 * 1024 * 1024;
