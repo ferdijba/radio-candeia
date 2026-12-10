@@ -18,7 +18,9 @@ const DEFAULTS = {
   casterEmbed: '',
   playerTopo: true,
   playerCaster: true,
-  autoPlay: true
+  exibirYoutube: true,
+  autoPlay: true,
+  vinhetas: []
 };
 
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -67,8 +69,11 @@ function limpar(body) {
         horario: /^\d{2}:\d{2}$/.test((p && p.horario) || '') ? p.horario : '00:00',
         programa: String((p && p.programa) || '').slice(0, 80),
         estilo: String((p && p.estilo) || '').slice(0, 40),
-        locutor: String((p && p.locutor) || '').slice(0, 80)
+        locutor: String((p && p.locutor) || '').slice(0, 80),
+        quadro: String((p && p.quadro) || '').slice(0, 40)
       }));
+    } else if (k === 'vinhetas') {
+      out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 20).map(s => String(s || '').slice(0, 140)).filter(Boolean);
     } else if (k === 'casterEmbed') {
       out[k] = String(body[k] || '').slice(0, 3000);
     } else if (k === 'fotoOff') {
