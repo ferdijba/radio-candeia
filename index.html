@@ -264,6 +264,13 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
   .hamb{display:inline-block}
   #admin{grid-column:1}
 }
+
+.admin-h{font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.linha-campo{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.dias{display:flex;flex-wrap:wrap;gap:8px}
+.dias .check{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tag{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;display:inline-flex;gap:8px;align-items:center}
 </style>
 </head>
 <body>
@@ -427,19 +434,43 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
         <ul id="locLista" style="padding-left:18px;margin:14px 0 0"></ul>
       </div>
       <div style="margin-top:18px">
-        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Programação</h3>
+        <h3 class="admin-h">Estilos musicais</h3>
+        <div class="linha-campo">
+          <label style="flex:1">Novo estilo<input type="text" id="estNovo" maxlength="40" placeholder="Ex.: Piseiro"></label>
+          <button class="btn alt" type="button" id="estAdd">Adicionar estilo</button>
+        </div>
+        <div id="estLista" class="tags"></div>
+      </div>
+      <div style="margin-top:22px">
+        <h3 class="admin-h">Programação</h3>
         <div class="grid2">
-          <label>Tipo<select id="progTipo"><option value="diaria">Diária (todo dia)</option><option value="semanal">Semanal (dia da semana)</option><option value="data">Data específica (calendário)</option></select></label>
-          <label>Dia da semana<select id="progDiaSemana"></select></label>
+          <label>Tipo<select id="progTipo"><option value="diaria">Diária (todo dia)</option><option value="semanal">Dias da semana</option><option value="data">Data específica</option></select></label>
           <label>Data<input type="date" id="progData"></label>
-          <label>Horário<input type="time" id="progHora"></label>
+        </div>
+        <div id="progDiasBox" style="margin-top:12px">
+          <div class="hint" style="margin:0 0 8px">Dias da semana</div>
+          <div class="dias"><label class="check"><input type="checkbox" class="dia-chk" value="1"> Seg</label><label class="check"><input type="checkbox" class="dia-chk" value="2"> Ter</label><label class="check"><input type="checkbox" class="dia-chk" value="3"> Qua</label><label class="check"><input type="checkbox" class="dia-chk" value="4"> Qui</label><label class="check"><input type="checkbox" class="dia-chk" value="5"> Sex</label><label class="check"><input type="checkbox" class="dia-chk" value="6"> Sáb</label><label class="check"><input type="checkbox" class="dia-chk" value="0"> Dom</label></div>
+          <div class="linha-campo" style="margin-top:10px">
+            <button class="btn alt" type="button" id="progSegSex">Seg a sex</button>
+            <button class="btn alt" type="button" id="progSegSab">Seg a sáb</button>
+            <button class="btn alt" type="button" id="progTodos">Todos os dias</button>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <label>Horário de início<input type="time" id="progHora"></label>
+          <label>Horário de término (opcional)<input type="time" id="progFim"></label>
           <label>Nome do programa<input type="text" id="progPrograma" placeholder="Ex.: Bom dia Metamorfose"></label>
           <label>Estilo<select id="progEstilo"></select></label>
-          <label>Locutor<select id="progLocutor"></select></label>
           <label>Quadro temático<select id="progQuadro"><option value="">(nenhum)</option><option>Renascer</option><option>Virada</option><option>Estação de Mudança</option></select></label>
+          <label>Na tela, mostrar<select id="progMostrar"><option value="locutor">Foto do locutor</option><option value="logo">Logo do programa</option></select></label>
+          <label>Locutor<select id="progLocutor"></select></label>
+          <div id="progLogoBox"><label>Logo do programa (arquivo de imagem)<input type="file" id="progLogoArq" accept="image/*"></label><div class="hint" id="progLogoInfo"></div></div>
         </div>
-        <div style="margin-top:10px"><button class="btn alt" type="button" id="progAdd">Adicionar ao programa</button></div>
-        <ul id="progAdminLista" style="padding-left:18px;margin:14px 0 0"></ul>
+        <div class="linha-campo" style="margin-top:14px">
+          <button class="btn" type="button" id="progAdd">Adicionar ao programa</button>
+          <button class="btn alt" type="button" id="progCancelar" style="display:none">Cancelar edição</button>
+        </div>
+        <ul id="progAdminLista" style="list-style:none;padding:0;margin:16px 0 0"></ul>
       </div>
       <div style="margin-top:18px">
         <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Audiência</h3>
@@ -504,7 +535,8 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 <script>
 (function(){
-  const GENEROS = ["Variado","Pop","MPB","Sertanejo","Forró","Rock","Samba","Pagode","Gospel","Eletrônica","Hip Hop","Jazz","Clássica","Country","Reggae","Funk"];
+  const ESTILOS_PADRAO = ["Variado","Pop","MPB","Sertanejo","Forró","Rock","Samba","Pagode","Gospel","Eletrônica","Hip Hop","Jazz","Clássica","Country","Reggae","Funk"];
+  let GENEROS = ESTILOS_PADRAO.slice();
   const PLACEHOLDER_ADS = [
     {nome:"Sua marca aqui", slogan:"Anuncie na Metamorfose"},
     {nome:"Padaria exemplo", slogan:"Pão quentinho todo dia"},
@@ -643,6 +675,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     try{
       const r = await fetch("/api/config", {cache:"no-store"});
       if(r.ok) cfg = Object.assign({}, cfg, await r.json());
+      GENEROS = (Array.isArray(cfg.estilos) && cfg.estilos.length) ? cfg.estilos.slice() : ESTILOS_PADRAO.slice();
       status.textContent = cfg.stream ? "Pronto para tocar. Clique em Ouvir ao vivo." : "Transmissão ainda não configurada.";
     }catch(e){
       status.textContent = "Não foi possível carregar a configuração.";
@@ -824,6 +857,8 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     $("cfgExibirYoutube").checked = cfg.exibirYoutube !== false;
     $("cfgVinhetas").value = (cfg.vinhetas || []).join("\n");
     $("cfgFeeds").value = (cfg.feeds || []).join("\n");
+    estilosEdit = (Array.isArray(cfg.estilos) && cfg.estilos.length ? cfg.estilos : ESTILOS_PADRAO).slice();
+    renderEstilos();
     $("cfgExibirNoticias").checked = cfg.exibirNoticias !== false;
     $("cfgExibirAnuncios").checked = !!cfg.exibirAnuncios;
     noticiasManuais = Array.isArray(cfg.noticias) ? cfg.noticias.slice() : [];
@@ -993,7 +1028,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     return {
       programa: p ? p.programa : cfg.programa,
       locutor: p ? (p.locutor || "") : cfg.locutor,
-      foto: loc && loc.foto ? loc.foto : ""
+      foto: p && p.mostrar === "logo" && p.logo ? p.logo : (loc && loc.foto ? loc.foto : "")
     };
   }
   function atualizarNoAr(){
@@ -1005,14 +1040,24 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
   }
   function descrProg(p){
     if(p.tipo === "diaria") return "todo dia";
-    if(p.tipo === "semanal") return DIAS_LONGO[Number(p.diaSemana)] + " (semanal)";
+    if(p.tipo === "semanal") return resumoDias(diasDoPrograma(p));
     return dataBR(p.data);
+  }
+  function diasDoPrograma(p){
+    return Array.isArray(p.dias) && p.dias.length ? p.dias.map(Number) : [Number(p.diaSemana) || 0];
+  }
+  function resumoDias(dias){
+    const s = dias.slice().sort((a, b) => a - b).join(",");
+    if(s === "1,2,3,4,5") return "seg a sex";
+    if(s === "1,2,3,4,5,6") return "seg a sáb";
+    if(s === "0,1,2,3,4,5,6") return "todos os dias";
+    return dias.slice().sort((a, b) => a - b).map(d => DIAS[d]).join(", ");
   }
   function programasDoDia(d){
     const iso = isoDia(d), w = d.getDay();
     return programacao.filter(p =>
       p.tipo === "diaria" ||
-      (p.tipo === "semanal" && Number(p.diaSemana) === w) ||
+      (p.tipo === "semanal" && diasDoPrograma(p).includes(w)) ||
       (p.tipo === "data" && p.data === iso)
     ).sort((a, b) => a.horario.localeCompare(b.horario));
   }
@@ -1021,7 +1066,11 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     const hoje = new Date(), m = hoje.getHours() * 60 + hoje.getMinutes();
     const itens = programasDoDia(hoje);
     for(let i = itens.length - 1; i >= 0; i--){
-      if(toMin(itens[i].horario) <= m) return itens[i];
+      const it = itens[i];
+      if(toMin(it.horario) <= m){
+        if(it.fim && m >= toMin(it.fim)) return null;
+        return it;
+      }
     }
     return null;
   }
@@ -1069,14 +1118,15 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     const agoraMin = hoje.getHours() * 60 + hoje.getMinutes();
     itens.forEach((p, i) => {
       const ini = toMin(p.horario);
-      const fim = itens[i + 1] ? toMin(itens[i + 1].horario) : 24 * 60;
+      const fim = p.fim ? toMin(p.fim) : (itens[i + 1] ? toMin(itens[i + 1].horario) : 24 * 60);
       const noAr = selIso === hojeIso && agoraMin >= ini && agoraMin < fim;
       const row = document.createElement("div");
       row.className = "prog-row" + (noAr ? " agora" : "");
       const hora = document.createElement("div"); hora.className = "pr-hora"; hora.textContent = p.horario;
       const loc = locPorNome(p.locutor);
       let foto;
-      if(loc && loc.foto){ foto = document.createElement("img"); foto.src = loc.foto; foto.alt = loc.nome; }
+      if(p.mostrar === "logo" && p.logo){ foto = document.createElement("img"); foto.src = p.logo; foto.alt = p.programa; }
+      else if(loc && loc.foto){ foto = document.createElement("img"); foto.src = loc.foto; foto.alt = loc.nome; }
       else { foto = document.createElement("div"); foto.className = "ini"; foto.textContent = loc ? iniciais(loc.nome) : "♪"; }
       const txt = document.createElement("div"); txt.className = "pr-txt";
       const t = document.createElement("strong"); t.textContent = p.programa;
@@ -1103,28 +1153,109 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     sel.value = atual || "";
   }
 
+  let estilosEdit = [];
   function renderProgAdmin(){
     const ul = $("progAdminLista"); ul.innerHTML = "";
-    programacao.forEach((p, i) => {
-      const li = document.createElement("li"); li.style.margin = "6px 0";
-      li.appendChild(document.createTextNode(p.horario + " · " + p.programa + " · " + (p.estilo || "") + " · " + (p.locutor || "sem locutor") + (p.quadro ? " · " + p.quadro : "") + " · " + descrProg(p) + " "));
-      const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover"; b.style.padding = "4px 10px";
-      b.onclick = () => { programacao.splice(i, 1); renderProgAdmin(); };
-      li.appendChild(b); ul.appendChild(li);
+    programacao.slice().sort((x, y) => x.horario.localeCompare(y.horario)).forEach(p => {
+      const li = document.createElement("li");
+      li.style.cssText = "display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)";
+      const txt = document.createElement("span");
+      txt.textContent = p.horario + (p.fim ? " – " + p.fim : "") + " · " + p.programa + " · " + (p.estilo || "") + " · " + (p.mostrar === "logo" ? "logo do programa" : (p.locutor || "sem locutor")) + (p.quadro ? " · " + p.quadro : "") + " · " + descrProg(p);
+      const acoes = document.createElement("span"); acoes.style.cssText = "display:flex;gap:8px";
+      const ed = document.createElement("button"); ed.className = "btn alt"; ed.type = "button"; ed.textContent = "Editar"; ed.style.padding = "4px 12px";
+      ed.onclick = () => carregarEdicao(p.id);
+      const rm = document.createElement("button"); rm.className = "btn alt"; rm.type = "button"; rm.textContent = "Remover"; rm.style.padding = "4px 12px";
+      rm.onclick = () => {
+        programacao = programacao.filter(x => x.id !== p.id);
+        if(editandoId === p.id) limparFormPrograma();
+        renderProgAdmin(); renderProgramacao(); atualizarNoAr();
+      };
+      acoes.append(ed, rm); li.append(txt, acoes); ul.appendChild(li);
     });
     const se = $("progEstilo"); const atual = se.value; se.innerHTML = "";
     GENEROS.forEach(g => { const o = document.createElement("option"); o.value = g; o.textContent = g; se.appendChild(o); });
-    se.value = atual || "Variado";
+    se.value = atual || GENEROS[0] || "Variado";
   }
+
+  function renderEstilos(){
+    const box = $("estLista"); box.innerHTML = "";
+    estilosEdit.forEach((e, i) => {
+      const t = document.createElement("span"); t.className = "tag";
+      t.appendChild(document.createTextNode(e));
+      const x = document.createElement("button"); x.type = "button"; x.textContent = "✕";
+      x.style.cssText = "background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:0";
+      x.onclick = () => { estilosEdit.splice(i, 1); renderEstilos(); };
+      t.appendChild(x); box.appendChild(t);
+    });
+    GENEROS = estilosEdit.length ? estilosEdit.slice() : ESTILOS_PADRAO.slice();
+    renderChips();
+    renderProgAdmin();
+  }
+  $("estAdd").onclick = () => {
+    const v = $("estNovo").value.trim().slice(0, 40);
+    if(!v) return;
+    if(estilosEdit.some(e => semAcento(e) === semAcento(v))){ $("msg").textContent = "Esse estilo já existe."; return; }
+    estilosEdit.push(v); $("estNovo").value = "";
+    renderEstilos();
+    $("msg").textContent = "Estilo adicionado. Clique em Salvar e publicar.";
+  };
 
   function ajustarCamposProg(){
     const t = $("progTipo").value;
-    $("progDiaSemana").parentElement.style.display = t === "semanal" ? "grid" : "none";
-    $("progData").parentElement.style.display = t === "data" ? "grid" : "none";
+    $("progDiasBox").style.display = t === "semanal" ? "" : "none";
+    $("progData").parentElement.style.display = t === "data" ? "" : "none";
+    $("progLogoBox").style.display = $("progMostrar").value === "logo" ? "" : "none";
   }
-  DIAS_LONGO.forEach((d, i) => { const o = document.createElement("option"); o.value = i; o.textContent = d; $("progDiaSemana").appendChild(o); });
+  function marcaDias(lista){ document.querySelectorAll(".dia-chk").forEach(c => { c.checked = lista.includes(Number(c.value)); }); }
+  function diasMarcados(){ return Array.from(document.querySelectorAll(".dia-chk")).filter(c => c.checked).map(c => Number(c.value)).sort(); }
+  $("progSegSex").onclick = () => marcaDias([1, 2, 3, 4, 5]);
+  $("progSegSab").onclick = () => marcaDias([1, 2, 3, 4, 5, 6]);
+  $("progTodos").onclick = () => marcaDias([0, 1, 2, 3, 4, 5, 6]);
   $("progTipo").addEventListener("change", ajustarCamposProg);
+  $("progMostrar").addEventListener("change", ajustarCamposProg);
   ajustarCamposProg();
+
+  let editandoId = null, progLogoNova = null;
+  function limparFormPrograma(){
+    editandoId = null; progLogoNova = null;
+    ["progPrograma", "progHora", "progFim", "progData", "progLocutor"].forEach(id => $(id).value = "");
+    $("progTipo").value = "diaria"; $("progQuadro").value = ""; $("progMostrar").value = "locutor";
+    $("progLogoArq").value = ""; $("progLogoInfo").textContent = "";
+    marcaDias([]);
+    ajustarCamposProg();
+    $("progAdd").textContent = "Adicionar ao programa";
+    $("progCancelar").style.display = "none";
+  }
+  function carregarEdicao(id){
+    const p = programacao.find(x => x.id === id);
+    if(!p) return;
+    editandoId = id; progLogoNova = p.logo || null;
+    $("progTipo").value = p.tipo || "diaria";
+    marcaDias(diasDoPrograma(p));
+    $("progData").value = p.data || "";
+    $("progHora").value = p.horario || "";
+    $("progFim").value = p.fim || "";
+    $("progPrograma").value = p.programa || "";
+    $("progEstilo").value = p.estilo || GENEROS[0];
+    $("progQuadro").value = p.quadro || "";
+    $("progMostrar").value = p.mostrar === "logo" ? "logo" : "locutor";
+    $("progLocutor").value = p.locutor || "";
+    $("progLogoInfo").textContent = p.logo ? "Logo atual mantida. Escolha outro arquivo para trocar." : "";
+    ajustarCamposProg();
+    $("progAdd").textContent = "Salvar alteração";
+    $("progCancelar").style.display = "";
+    $("progPrograma").scrollIntoView({behavior: "smooth", block: "center"});
+    $("msg").textContent = "Editando: " + p.programa + ". Altere e clique em Salvar alteração.";
+  }
+  $("progCancelar").onclick = () => { limparFormPrograma(); $("msg").textContent = ""; };
+  $("progLogoArq").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    progLogoNova = await reduzirImagem(file, 240, "image/png");
+    $("progLogoInfo").textContent = progLogoNova.length > 150000
+      ? "Essa logo está pesada demais. Use uma imagem menor ou mais simples."
+      : "Logo pronta. Clique em Adicionar ou Salvar alteração.";
+  });
 
   $("calPrev").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() - 1, 1); renderProgramacao(); };
   $("calNext").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + 1, 1); renderProgramacao(); };
@@ -1151,23 +1282,40 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     const tipo = $("progTipo").value;
     const horario = $("progHora").value;
     const programa = $("progPrograma").value.trim();
-    if(!horario || !programa){ $("msg").textContent = "Informe o horário e o nome do programa."; return; }
+    const dias = diasMarcados();
+    const mostrar = $("progMostrar").value;
+    if(!horario || !programa){ $("msg").textContent = "Informe o horário de início e o nome do programa."; return; }
     if(tipo === "data" && !$("progData").value){ $("msg").textContent = "Escolha a data do programa."; return; }
-    programacao.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    if(tipo === "semanal" && !dias.length){ $("msg").textContent = "Marque pelo menos um dia da semana."; return; }
+    if(mostrar === "logo" && !progLogoNova){ $("msg").textContent = "Escolha o arquivo da logo do programa, ou use a foto do locutor."; return; }
+    if(progLogoNova && progLogoNova.length > 150000){ $("msg").textContent = "Essa logo está pesada demais. Use uma imagem menor."; return; }
+    const item = {
+      id: editandoId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
       tipo: tipo,
-      diaSemana: Number($("progDiaSemana").value),
+      dias: tipo === "semanal" ? dias : [],
+      diaSemana: dias[0] || 0,
       data: $("progData").value,
       horario: horario,
+      fim: $("progFim").value,
       programa: programa,
       estilo: $("progEstilo").value,
       locutor: $("progLocutor").value,
-      quadro: $("progQuadro").value
-    });
-    $("progPrograma").value = "";
+      quadro: $("progQuadro").value,
+      mostrar: mostrar,
+      logo: mostrar === "logo" ? (progLogoNova || "") : ""
+    };
+    if(editandoId){
+      const i = programacao.findIndex(x => x.id === editandoId);
+      if(i >= 0) programacao[i] = item;
+    } else {
+      programacao.push(item);
+    }
+    const acao = editandoId ? "alterado" : "adicionado";
+    limparFormPrograma();
     renderProgAdmin();
     renderProgramacao();
-    $("msg").textContent = "Programa adicionado. Clique em Salvar e publicar.";
+    atualizarNoAr();
+    $("msg").textContent = "Programa " + acao + ". Clique em Salvar e publicar.";
   };
 
   let pingTimer = null;
@@ -1293,6 +1441,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
       radio24: $("cfgRadio24").value,
       locutores: locutores,
       programacao: programacao,
+      estilos: estilosEdit,
       casterEmbed: $("cfgCasterEmbed").value.trim(),
       playerTopo: $("cfgPlayerTopo").checked,
       playerCaster: $("cfgPlayerCaster").checked,
