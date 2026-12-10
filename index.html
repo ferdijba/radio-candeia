@@ -15,8 +15,8 @@
 html,body{margin:0}
 body{font-family:"Helvetica Neue",Arial,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
 a{color:inherit}
-.topbar{background:linear-gradient(90deg,var(--gold),var(--red) 50%,var(--blue));height:6px}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 28px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.topbar{background:linear-gradient(90deg,var(--gold),var(--red) 50%,var(--blue));height:6px;position:sticky;top:0;z-index:61}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 28px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:6px;z-index:60}
 .brand{display:flex;align-items:center;gap:12px}
 .brand .mark{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--red));display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
 .brand h1{margin:0;font-size:22px;letter-spacing:1px;text-transform:uppercase}
@@ -465,6 +465,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
       status.textContent = "Não foi possível carregar a configuração.";
     }
     applyUI();
+    sincronizarGenero();
     const primeira = primeiraCarga;
     primeiraCarga = false;
     if(primeira && cfg.autoPlay !== false && cfg.playerTopo !== false && urlAtiva()){
@@ -702,6 +703,29 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
     ).sort((a, b) => a.horario.localeCompare(b.horario));
   }
 
+  function programaAgora(){
+    const hoje = new Date(), m = hoje.getHours() * 60 + hoje.getMinutes();
+    const itens = programasDoDia(hoje);
+    for(let i = itens.length - 1; i >= 0; i--){
+      if(toMin(itens[i].horario) <= m) return itens[i];
+    }
+    return null;
+  }
+  function semAcento(s){ return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
+  let progSync = "";
+  function sincronizarGenero(){
+    const p = programaAgora();
+    const chave = p ? p.horario + "|" + p.programa : "";
+    if(chave === progSync) return;
+    progSync = chave;
+    if(!p || !p.estilo) return;
+    const g = GENEROS.find(x => semAcento(x) === semAcento(p.estilo));
+    if(!g) return;
+    cfg.genero = g;
+    $("genero").textContent = "Gênero: " + g;
+    renderChips();
+  }
+
   function renderProgramacao(){
     const hoje = new Date(), hojeIso = isoDia(hoje), selIso = isoDia(calSel);
     const ano = calMes.getFullYear(), mes = calMes.getMonth();
@@ -790,7 +814,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
 
   $("calPrev").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() - 1, 1); renderProgramacao(); };
   $("calNext").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + 1, 1); renderProgramacao(); };
-  setInterval(() => renderProgramacao(), 60000);
+  setInterval(() => { renderProgramacao(); sincronizarGenero(); }, 60000);
 
   $("locFotoArq").addEventListener("change", async (e) => {
     const file = e.target.files[0];
