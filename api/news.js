@@ -4,17 +4,22 @@ const { neon } = require('@neondatabase/serverless');
 const TEMPO = 10 * 60 * 1000;
 let cache = { chave: '', t: 0, itens: [] };
 
-function limpaTexto(s) {
-  return String(s || '')
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
+function decodificaEntidades(t) {
+  return t
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
-    .replace(/&amp;/g, '&')
+    .replace(/&amp;/g, '&');
+}
+
+function limpaTexto(s) {
+  // Primeiro decodifica as entidades (o feed pode trazer <a href> escapado), depois tira as tags
+  const sem = String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  return decodificaEntidades(sem)
+    .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -62,7 +67,14 @@ async function buscaFeed(url) {
       headers: { 'User-Agent': 'RadioMetamorfoseWeb/1.0 (leitor de feeds)' }
     });
     if (!r.ok) return [];
-    return lerFeed(await r.text(), url);
+    // Alguns feeds (ex.: Folha) não são UTF-8: usa o charset do cabeçalho ou da declaração XML
+    const buf = Buffer.from(await r.arrayBuffer());
+    const cab = (r.headers.get('content-type') || '').match(/charset=([^;\s]+)/i);
+    const decl = buf.slice(0, 300).toString('latin1').match(/encoding=["']([^"']+)["']/i);
+    const enc = ((cab && cab[1]) || (decl && decl[1]) || 'utf-8').toLowerCase();
+    let xml;
+    try { xml = new TextDecoder(enc).decode(buf); } catch (e) { xml = buf.toString('utf8'); }
+    return lerFeed(xml, url);
   } catch (e) {
     return [];
   }
