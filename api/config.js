@@ -22,6 +22,7 @@ const DEFAULTS = {
   autoPlay: true,
   vinhetas: [],
   feeds: [],
+  estilos: ['Variado','Pop','MPB','Sertanejo','Forró','Rock','Samba','Pagode','Gospel','Eletrônica','Hip Hop','Jazz','Clássica','Country','Reggae','Funk'],
   noticias: [],
   exibirNoticias: true,
   exibirAnuncios: true
@@ -74,10 +75,17 @@ function limpar(body) {
         programa: String((p && p.programa) || '').slice(0, 80),
         estilo: String((p && p.estilo) || '').slice(0, 40),
         locutor: String((p && p.locutor) || '').slice(0, 80),
-        quadro: String((p && p.quadro) || '').slice(0, 40)
+        quadro: String((p && p.quadro) || '').slice(0, 40),
+        dias: [...new Set((Array.isArray(p && p.dias) ? p.dias : []).map(d => parseInt(d, 10)).filter(d => d >= 0 && d <= 6))].sort(),
+        fim: /^\d{2}:\d{2}$/.test((p && p.fim) || '') ? p.fim : '',
+        mostrar: (p && p.mostrar) === 'logo' ? 'logo' : 'locutor',
+        logo: (p && typeof p.logo === 'string' && p.logo.startsWith('data:image/') && p.logo.length <= 150000) ? p.logo : ''
       }));
     } else if (k === 'vinhetas') {
       out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 20).map(s => String(s || '').slice(0, 140)).filter(Boolean);
+    } else if (k === 'estilos') {
+      const lista = (Array.isArray(body[k]) ? body[k] : []).map(e => String(e || '').trim().slice(0, 40)).filter(Boolean);
+      out[k] = [...new Set(lista)].slice(0, 60);
     } else if (k === 'feeds') {
       out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 20).map(u => String(u || '').trim().slice(0, 300)).filter(u => /^https?:\/\//.test(u));
     } else if (k === 'noticias') {
