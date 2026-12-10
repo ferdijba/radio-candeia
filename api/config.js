@@ -24,7 +24,7 @@ const DEFAULTS = {
   feeds: [],
   noticias: [],
   exibirNoticias: true,
-  exibirAnuncios: false
+  exibirAnuncios: true
 };
 
 const MAX_BYTES = 3 * 1024 * 1024;
