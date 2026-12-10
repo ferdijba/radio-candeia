@@ -612,19 +612,18 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
 
   function renderPhoto(){
     const img = $("foto"), ini = $("initials");
-    const partes = (cfg.locutor || "RC").trim().split(/\s+/);
+    const partes = (dadosNoAr().locutor || cfg.locutor || "RC").trim().split(/\s+/);
     ini.textContent = (partes[0][0] + (partes[1] ? partes[1][0] : "")).toUpperCase();
     img.onload = () => { img.classList.add("loaded"); ini.style.display = "none"; };
     img.onerror = () => { img.classList.remove("loaded"); ini.style.display = "block"; };
     img.classList.remove("loaded");
     ini.style.display = "block";
-    const src = cfg.live ? cfg.foto : (cfg.fotoOff || cfg.foto);
+    const src = cfg.live ? (dadosNoAr().foto || cfg.foto) : (cfg.fotoOff || cfg.foto);
     if(src){ img.src = src; } else { img.removeAttribute("src"); }
   }
 
   function applyUI(){
-    $("programa").textContent = cfg.programa || "Programa";
-    $("locutor").textContent = "Com " + (cfg.locutor || "o locutor a definir");
+    atualizarNoAr();
     $("genero").textContent = "Gênero: " + cfg.genero;
     $("badge").classList.toggle("off", !cfg.live);
     $("badgeText").textContent = cfg.live ? "No ar agora" : "Fora do ar";
@@ -650,6 +649,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     }
     applyUI();
     sincronizarGenero();
+    atualizarNoAr();
     noticiasManuais = Array.isArray(cfg.noticias) ? cfg.noticias.slice() : [];
     carregarNoticias();
     const primeira = primeiraCarga;
@@ -672,9 +672,9 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     $("barraEq").classList.toggle("playing", tocando);
     $("barraStatus").textContent = tocando ? "Ao vivo" : "Parado";
     $("barra").classList.toggle("off", !tocando);
-    $("barraNome").textContent = cfg.programa || "Rádio Metamorfose Web";
+    $("barraNome").textContent = dadosNoAr().programa || "Rádio Metamorfose Web";
     $("barraGen").textContent = cfg.genero || "Variado";
-    const src = cfg.live ? cfg.foto : (cfg.fotoOff || cfg.foto);
+    const src = cfg.live ? (dadosNoAr().foto || cfg.foto) : (cfg.fotoOff || cfg.foto);
     const fb = $("barraFoto");
     fb.innerHTML = "";
     if(src){ const im = document.createElement("img"); im.src = src; im.alt = ""; fb.appendChild(im); }
@@ -986,6 +986,23 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
   function dataBR(iso){ const p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
   function iniciais(nome){ const p = nome.trim().split(/\s+/); return (p[0][0] + (p[1] ? p[1][0] : "")).toUpperCase(); }
   function locPorNome(n){ return locutores.find(l => l.nome === n) || null; }
+  // Programa, locutor e foto: vêm da programação quando há um programa no ar; senão, do cadastro manual
+  function dadosNoAr(){
+    const p = programaAgora();
+    const loc = p && p.locutor ? locPorNome(p.locutor) : null;
+    return {
+      programa: p ? p.programa : cfg.programa,
+      locutor: p ? (p.locutor || "") : cfg.locutor,
+      foto: loc && loc.foto ? loc.foto : ""
+    };
+  }
+  function atualizarNoAr(){
+    const d = dadosNoAr();
+    $("programa").textContent = d.programa || "Programa";
+    $("locutor").textContent = "Com " + (d.locutor || "o locutor a definir");
+    renderPhoto();
+    syncBotoes();
+  }
   function descrProg(p){
     if(p.tipo === "diaria") return "todo dia";
     if(p.tipo === "semanal") return DIAS_LONGO[Number(p.diaSemana)] + " (semanal)";
@@ -1111,7 +1128,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
 
   $("calPrev").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() - 1, 1); renderProgramacao(); };
   $("calNext").onclick = () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + 1, 1); renderProgramacao(); };
-  setInterval(() => { renderProgramacao(); sincronizarGenero(); }, 60000);
+  setInterval(() => { renderProgramacao(); sincronizarGenero(); atualizarNoAr(); }, 60000);
 
   $("locFotoArq").addEventListener("change", async (e) => {
     const file = e.target.files[0];
