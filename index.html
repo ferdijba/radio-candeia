@@ -1432,7 +1432,9 @@ body.recolhido .side .grupo summary::after{display:none}
     $("locAdd").textContent = "Salvar alteração";
     $("locCancelar").style.display = "";
     $("msg").textContent = "Editando " + l.nome + ". Altere os dados e clique em Salvar alteração, depois em Salvar e publicar.";
-    $("admin").scrollIntoView({behavior: "smooth", block: "start"});
+    // Leva a tela até o formulário de locutores (e não ao topo do admin)
+    $("locNome").scrollIntoView({behavior: "smooth", block: "center"});
+    $("locNome").focus({preventScroll: true});
   }
   $("locCancelar").onclick = () => { limparFormLoc(); $("msg").textContent = ""; };
 
