@@ -711,7 +711,7 @@ body.recolhido .side .grupo summary::after{display:none}
   }
   // Prioridade: transmissão ao vivo própria > faixa de rádio externa do horário > rádio padrão 24 horas
   function urlAtiva(){
-    if(cfg.live && cfg.stream) return {url: cfg.stream, nome: "ao vivo", externa: false};
+    if(cfg.live) return cfg.stream ? {url: cfg.stream, nome: "ao vivo", externa: false} : null;
     const f = faixaAgora();
     if(f) return {url: f.url, nome: f.nome || "rádio parceira", externa: true};
     const r = (cfg.radios || []).find(x => x.nome === cfg.radio24);
@@ -732,7 +732,16 @@ body.recolhido .side .grupo summary::after{display:none}
   setInterval(() => {
     if(audio.paused) return;
     const a = urlAtiva();
-    if(!a || a.url === audio.dataset.fonte) return;
+    if(!a){
+      if(hls){ hls.destroy(); hls = null; }
+      audio.pause(); audio.removeAttribute("src"); audio.load(); audio.dataset.fonte = "";
+      playBtn.innerHTML = "&#9654; Ouvir ao vivo";
+      status.textContent = cfg.live ? "A transmissão ao vivo está no vídeo do YouTube ao lado." : "Nenhuma transmissão para tocar agora.";
+      $("barraEq").classList.remove("playing");
+      pararPing();
+      return;
+    }
+    if(a.url === audio.dataset.fonte) return;
     carregarFonte(a.url);
     audio.play().catch(() => {});
     status.textContent = a.nome === "ao vivo" ? "Tocando ao vivo." : "Tocando: " + a.nome;
@@ -1042,7 +1051,7 @@ body.recolhido .side .grupo summary::after{display:none}
 
   playBtn.onclick = () => {
     const ativa = urlAtiva();
-    if(!ativa){ status.textContent = "Nenhuma transmissão configurada para tocar agora."; return; }
+    if(!ativa){ status.textContent = cfg.live ? "A transmissão ao vivo está no vídeo do YouTube ao lado." : "Nenhuma transmissão configurada para tocar agora."; return; }
     const streamAgora = ativa.url;
     if(audio.paused){
       carregarFonte(streamAgora);
@@ -1267,7 +1276,7 @@ body.recolhido .side .grupo summary::after{display:none}
   // Linha "Agora" no topo do admin: mostra o que vai tocar neste momento
   function previsaoAdmin(){
     // Só o endereço de áudio da transmissão própria tem prioridade; sem ele, a programação toca
-    if($("cfgLive").checked && $("cfgStream").value.trim()) return "transmissão própria (AO VIVO marcado, tem prioridade sobre as rádios).";
+    if($("cfgLive").checked) return $("cfgStream").value.trim() ? "transmissão própria (AO VIVO marcado, tem prioridade sobre as rádios)." : "silêncio no player; o áudio da transmissão sai do vídeo do YouTube (AO VIVO marcado).";
     const d = agoraSP(), dia = d.getDay(), min = d.getHours() * 60 + d.getMinutes();
     const g = radioGrade.find(g => (g.dias || []).includes(dia) && (() => {
       const a = minutosDe(g.inicio), b = minutosDe(g.fim);
@@ -1738,7 +1747,7 @@ body.recolhido .side .grupo summary::after{display:none}
     const topo = cfg.playerTopo !== false;
     playBtn.parentElement.style.display = topo ? "" : "none";
     status.style.display = topo ? "" : "none";
-    $("youtube").style.display = cfg.exibirYoutube === false ? "none" : "";
+    $("youtube").style.display = (cfg.exibirYoutube === false && !(cfg.live && !cfg.stream)) ? "none" : "";
     $("liveTop").style.display = topo ? "" : "none";
     $("noticias").style.display = cfg.exibirNoticias === false ? "none" : "";
     $("anuncioBanner").hidden = !cfg.exibirAnuncios;
