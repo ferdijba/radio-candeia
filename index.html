@@ -328,6 +328,8 @@ body.recolhido .side .grupo summary::after{display:none}
 .adm-sec.on{display:block}
 @media (max-width:860px){#painel{grid-template-columns:1fr}.adm-nav{flex-direction:row;flex-wrap:wrap;position:static}}
 </style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6581497471940823"
+     crossorigin="anonymous"></script>
 </head>
 <body>
 <aside class="side" id="menuLateral">
@@ -728,8 +730,8 @@ body.recolhido .side .grupo summary::after{display:none}
     }
     audio.dataset.fonte = url;
   }
-  // A cada 30 segundos, se a faixa do horário mudou enquanto a rádio toca, troca de fonte
-  setInterval(() => {
+  // Confere a fonte enquanto a rádio toca: para se não há mais fonte (ex.: AO VIVO marcado sem áudio) e troca se a faixa mudou
+  function verificaFonte(){
     if(audio.paused) return;
     const a = urlAtiva();
     if(!a){
@@ -746,7 +748,8 @@ body.recolhido .side .grupo summary::after{display:none}
     audio.play().catch(() => {});
     status.textContent = a.nome === "ao vivo" ? "Tocando ao vivo." : "Tocando: " + a.nome;
     atualizarNoAr();
-  }, 30000);
+  }
+  setInterval(verificaFonte, 5000);
 
   const $ = id => document.getElementById(id);
   const audio = $("audio"), playBtn = $("playBtn"), status = $("status");
@@ -886,6 +889,7 @@ body.recolhido .side .grupo summary::after{display:none}
       status.textContent = "Não foi possível carregar a configuração.";
     }
     applyUI();
+    verificaFonte();
     sincronizarGenero();
     atualizarNoAr();
     noticiasManuais = Array.isArray(cfg.noticias) ? cfg.noticias.slice() : [];
@@ -1747,7 +1751,7 @@ body.recolhido .side .grupo summary::after{display:none}
     const topo = cfg.playerTopo !== false;
     playBtn.parentElement.style.display = topo ? "" : "none";
     status.style.display = topo ? "" : "none";
-    $("youtube").style.display = (cfg.exibirYoutube === false && !(cfg.live && !cfg.stream)) ? "none" : "";
+    $("youtube").style.display = cfg.exibirYoutube === false ? "none" : "";
     $("liveTop").style.display = topo ? "" : "none";
     $("noticias").style.display = cfg.exibirNoticias === false ? "none" : "";
     $("anuncioBanner").hidden = !cfg.exibirAnuncios;
