@@ -271,6 +271,9 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
 .dias .check{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .tag{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;display:inline-flex;gap:8px;align-items:center}
+
+.hero .controls,#status{display:none !important}
+.genre{color:#f0823a;border-color:rgba(240,130,58,.55);font-weight:800;letter-spacing:.4px;font-size:14px;background:rgba(240,130,58,.08)}
 </style>
 </head>
 <body>
@@ -284,7 +287,6 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     <summary>Rádio</summary>
     <a class="item-menu" href="#ao-vivo"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span><span class="txt">Ao vivo</span></a>
     <a class="item-menu" href="#programacao"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="txt">Programação</span></a>
-    <a class="item-menu" href="#generos"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span class="txt">Estilos</span></a>
   </details>
 
   <details class="grupo" open>
@@ -340,10 +342,6 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
       <div class="anuncio" id="anuncioBanner" hidden>Publicidade</div>
     </section>
 
-    <section class="section" id="generos">
-      <h3 class="sec-titulo">Estilos musicais</h3>
-      <div class="genres" id="chips"></div>
-    </section>
 
     <section class="video" id="youtube">
     <h3>Transmissão ao vivo no YouTube</h3>
@@ -571,13 +569,13 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
   const audio = $("audio"), playBtn = $("playBtn"), status = $("status");
 
   function renderChips(){
-    const box = $("chips"); box.innerHTML = "";
+    const box = $("chips"); if(box) box.innerHTML = "";
     GENEROS.forEach(g => {
       const b = document.createElement("button");
       b.className = "chip" + (g === cfg.genero ? " on" : "");
       b.textContent = g;
       b.onclick = () => { cfg.genero = g; applyUI(); };
-      box.appendChild(b);
+      if(box) box.appendChild(b);
     });
     const sel = $("cfgGenero"); sel.innerHTML = "";
     GENEROS.forEach(g => { const o = document.createElement("option"); o.value = g; o.textContent = g; sel.appendChild(o); });
@@ -656,7 +654,6 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
 
   function applyUI(){
     atualizarNoAr();
-    $("genero").textContent = "Gênero: " + cfg.genero;
     $("badge").classList.toggle("off", !cfg.live);
     $("badgeText").textContent = cfg.live ? "No ar agora" : "Fora do ar";
     document.querySelector(".photo").classList.toggle("no-ar", !!cfg.live);
@@ -706,7 +703,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     $("barraStatus").textContent = tocando ? "Ao vivo" : "Parado";
     $("barra").classList.toggle("off", !tocando);
     $("barraNome").textContent = dadosNoAr().programa || "Rádio Metamorfose Web";
-    $("barraGen").textContent = cfg.genero || "Variado";
+    $("barraGen").textContent = dadosNoAr().estilo || cfg.genero || "";
     const src = cfg.live ? (dadosNoAr().foto || cfg.foto) : (cfg.fotoOff || cfg.foto);
     const fb = $("barraFoto");
     fb.innerHTML = "";
@@ -1027,6 +1024,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     const loc = p && p.locutor ? locPorNome(p.locutor) : null;
     return {
       programa: p ? p.programa : cfg.programa,
+      estilo: p ? (p.estilo || "") : (cfg.genero || ""),
       locutor: p ? (p.locutor || "") : cfg.locutor,
       foto: p && p.mostrar === "logo" && p.logo ? p.logo : (loc && loc.foto ? loc.foto : "")
     };
@@ -1035,6 +1033,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     const d = dadosNoAr();
     $("programa").textContent = d.programa || "Programa";
     $("locutor").textContent = "Com " + (d.locutor || "o locutor a definir");
+    $("genero").textContent = d.estilo || cfg.genero || "";
     renderPhoto();
     syncBotoes();
   }
@@ -1085,7 +1084,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     const g = GENEROS.find(x => semAcento(x) === semAcento(p.estilo));
     if(!g) return;
     cfg.genero = g;
-    $("genero").textContent = "Gênero: " + g;
+    $("genero").textContent = dadosNoAr().estilo || cfg.genero || "";
     renderChips();
   }
 
