@@ -238,6 +238,9 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
         <label>Foto do locutor (quando estiver AO VIVO)<input type="file" id="cfgFotoArq" accept="image/*"></label>
         <label>Foto ou logo para quando estiver FORA DO AR<input type="file" id="cfgFotoOffArq" accept="image/*"></label>
         <label class="check"><input type="checkbox" id="cfgLive"> Transmitir AO VIVO agora (desmarcado = rádio 24 horas)</label>
+        <label class="check"><input type="checkbox" id="cfgPlayerTopo"> Mostrar o player "Ouvir ao vivo" do topo (nosso)</label>
+        <label class="check"><input type="checkbox" id="cfgPlayerCaster"> Mostrar o player do Caster.fm (embaixo)</label>
+        <label class="check"><input type="checkbox" id="cfgAutoPlay"> Tocar automaticamente ao abrir o site (o navegador pode bloquear)</label>
       </div>
       <div style="margin-top:18px">
         <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Patrocinadores</h3>
@@ -322,6 +325,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
   let radios = [];
   let fotoNova = null;
   let fotoOffNova = null;
+  let primeiraCarga = true;
   let locutores = [];
   let locFotoNova = null;
   let programacao = [];
@@ -436,6 +440,7 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
     renderYoutube();
     renderChips();
     renderSponsors();
+    applyPlayers();
     locutores = (cfg.locutores || []).slice();
     programacao = (cfg.programacao || []).slice();
     renderProgramacao();
@@ -451,6 +456,17 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
       status.textContent = "Não foi possível carregar a configuração.";
     }
     applyUI();
+    const primeira = primeiraCarga;
+    primeiraCarga = false;
+    if(primeira && cfg.autoPlay !== false && cfg.playerTopo !== false && urlAtiva()){
+      setTimeout(() => {
+        if(!audio.paused) return;
+        playBtn.click();
+        setTimeout(() => {
+          if(audio.paused) status.textContent = "O navegador bloqueou o início automático. Clique em Ouvir ao vivo para começar.";
+        }, 2000);
+      }, 300);
+    }
   }
 
   playBtn.onclick = () => {
@@ -501,6 +517,9 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
     $("cfgPrograma").value = cfg.programa || "";
     $("cfgGenero").value = cfg.genero || "Variado";
     $("cfgLive").checked = !!cfg.live;
+    $("cfgPlayerTopo").checked = cfg.playerTopo !== false;
+    $("cfgPlayerCaster").checked = cfg.playerCaster !== false;
+    $("cfgAutoPlay").checked = cfg.autoPlay !== false;
     patro = (cfg.patrocinadores || []).slice();
     renderPatro();
     radios = (cfg.radios || []).slice();
@@ -851,9 +870,15 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
       })
       .catch(() => { el.textContent = "Não foi possível carregar a audiência."; });
   }
+  function applyPlayers(){
+    const topo = cfg.playerTopo !== false;
+    playBtn.parentElement.style.display = topo ? "" : "none";
+    status.style.display = topo ? "" : "none";
+  }
+
   function renderCaster(){
     const pc = $("playerCaster"), box = $("casterBox");
-    if(!(cfg.live && cfg.casterEmbed)){
+    if(!(cfg.live && cfg.casterEmbed && cfg.playerCaster !== false)){
       pc.style.display = "none"; box.innerHTML = ""; box.dataset.code = ""; return;
     }
     pc.style.display = "block";
@@ -891,7 +916,10 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
       radio24: $("cfgRadio24").value,
       locutores: locutores,
       programacao: programacao,
-      casterEmbed: $("cfgCasterEmbed").value.trim()
+      casterEmbed: $("cfgCasterEmbed").value.trim(),
+      playerTopo: $("cfgPlayerTopo").checked,
+      playerCaster: $("cfgPlayerCaster").checked,
+      autoPlay: $("cfgAutoPlay").checked
     };
     if(body.yt && !youtubeId(body.yt)){
       $("msg").textContent = "Link do YouTube não reconhecido. Use um link de vídeo ou de live.";
