@@ -436,6 +436,10 @@ textarea{background:#0c0c12;color:var(--ink);border:1px solid var(--line);border
     renderYoutube();
     renderChips();
     renderSponsors();
+    locutores = (cfg.locutores || []).slice();
+    programacao = (cfg.programacao || []).slice();
+    renderProgramacao();
+    renderCaster();
   }
 
   async function carregar(){
