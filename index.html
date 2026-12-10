@@ -1335,10 +1335,10 @@ body.recolhido .side .grupo summary::after{display:none}
   function locPorNome(n){ return locutores.find(l => l.nome === n) || null; }
   // Programa, locutor e foto: vêm da programação quando há um programa no ar; senão, do cadastro manual
   function dadosNoAr(){
-    // Fora do ar com faixa de rádio externa no horário: mostra a rádio que está tocando
-    const fx = !cfg.live ? faixaAgora() : null;
-    if(fx) return {programa: fx.nome || "Rádio parceira", estilo: "", locutor: "", foto: "", externa: true};
+    // Programa da grade no horário tem prioridade na exibição; sem programa, fora do ar mostra a rádio externa que está tocando
     const p = programaAgora();
+    const fx = !cfg.live && !p ? faixaAgora() : null;
+    if(fx) return {programa: fx.nome || "Rádio parceira", estilo: "", locutor: "", foto: "", externa: true};
     // Sem programa na grade, quem fica no ar é o DJ padrão (se houver um marcado)
     // Sem programa: usa o locutor escrito no campo de cima (se estiver no cadastro); senão, o DJ padrão
     const dj = p ? null : (locPorNome(cfg.locutor) || locutores.find(l => l.padrao) || null);
