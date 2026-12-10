@@ -473,26 +473,34 @@ body.recolhido .side .grupo summary::after{display:none}
         <ul id="patroLista" style="padding-left:18px;margin:14px 0 0"></ul>
       </div>
       <div style="margin-top:18px">
-        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Rádios para tocar quando estiver offline</h3>
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Rádios externas (cadastro)</h3>
         <div class="grid2">
-          <label>Nome da rádio<input type="text" id="radioNome" placeholder="Ex.: Rádio Exemplo FM"></label>
+          <label>Nome da rádio<input type="text" id="radioNome" placeholder="Ex.: Atlântida"></label>
           <label>Endereço de transmissão (URL)<input type="text" id="radioUrl" placeholder="https://.../stream.mp3 ou .m3u8"></label>
-          <label>Início (opcional)<input type="time" id="radioInicio"></label>
-          <label>Término (opcional)<input type="time" id="radioFim"></label>
-        </div>
-        <div class="hint" style="margin-top:8px">Com horário, a rádio toca nos dias e horas marcados (Atlântida das 12:00 às 15:00, por exemplo). Sem horário, ela fica só como rádio padrão, escolhida abaixo.</div>
-        <div class="dias" style="margin-top:10px">
-          <label class="check"><input type="checkbox" class="rad-dia" value="1" checked> Seg</label>
-          <label class="check"><input type="checkbox" class="rad-dia" value="2" checked> Ter</label>
-          <label class="check"><input type="checkbox" class="rad-dia" value="3" checked> Qua</label>
-          <label class="check"><input type="checkbox" class="rad-dia" value="4" checked> Qui</label>
-          <label class="check"><input type="checkbox" class="rad-dia" value="5" checked> Sex</label>
-          <label class="check"><input type="checkbox" class="rad-dia" value="6" checked> Sáb</label>
-          <label class="check"><input type="checkbox" class="rad-dia" value="0" checked> Dom</label>
         </div>
         <div style="margin-top:10px"><button class="btn alt" type="button" id="radioAdd">Adicionar rádio</button></div>
         <ul id="radioLista" style="padding-left:18px;margin:14px 0 0"></ul>
-        <label style="margin-top:14px">Rádio que toca quando estiver offline<select id="cfgRadio24"></select></label>
+        <label style="margin-top:14px">Rádio padrão (toca quando nenhum horário está no ar)<select id="cfgRadio24"></select></label>
+      </div>
+      <div style="margin-top:18px">
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Programação por horário</h3>
+        <div class="hint">Escolha a rádio, o horário e os dias. Quando o horário chegar, o site troca a rádio sozinho.</div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px">
+          <label>Rádio<select id="horRadio"></select></label>
+          <label>Início<input type="time" id="horInicio" value="12:00"></label>
+          <label>Término<input type="time" id="horFim" value="15:00"></label>
+        </div>
+        <div class="dias" style="margin-top:12px">
+          <label class="check"><input type="checkbox" class="hr-dia" value="1" checked> Seg</label>
+          <label class="check"><input type="checkbox" class="hr-dia" value="2" checked> Ter</label>
+          <label class="check"><input type="checkbox" class="hr-dia" value="3" checked> Qua</label>
+          <label class="check"><input type="checkbox" class="hr-dia" value="4" checked> Qui</label>
+          <label class="check"><input type="checkbox" class="hr-dia" value="5" checked> Sex</label>
+          <label class="check"><input type="checkbox" class="hr-dia" value="6" checked> Sáb</label>
+          <label class="check"><input type="checkbox" class="hr-dia" value="0" checked> Dom</label>
+        </div>
+        <div style="margin-top:10px"><button class="btn alt" type="button" id="horAdd">Adicionar horário</button></div>
+        <ul id="horLista" style="padding-left:18px;margin:14px 0 0"></ul>
       </div>
       <div style="margin-top:18px">
         <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Cadastro de locutores</h3>
@@ -658,13 +666,14 @@ body.recolhido .side .grupo summary::after{display:none}
   // Faixa de rádio externa que está no ar agora (ou null)
   function faixaAgora(){
     const d = agoraSP(), dia = d.getDay(), min = d.getHours() * 60 + d.getMinutes();
-    return (cfg.radios || []).find(g => {
-      // Só rádios com horário definido entram na programação
-      if(!g.inicio || !g.fim) return false;
-      if(!g.url || !(g.dias || []).includes(dia)) return false;
+    const g = (cfg.radioGrade || []).find(g => {
+      if(!(g.dias || []).includes(dia)) return false;
       const a = minutosDe(g.inicio), b = minutosDe(g.fim);
       return a <= b ? (min >= a && min < b) : (min >= a || min < b);
-    }) || null;
+    });
+    if(!g) return null;
+    const r = (cfg.radios || []).find(x => x.nome === g.radio);
+    return r && r.url ? {url: r.url, nome: r.nome} : null;
   }
   // Prioridade: transmissão ao vivo própria > faixa de rádio externa do horário > rádio padrão 24 horas
   function urlAtiva(){
@@ -1058,6 +1067,8 @@ body.recolhido .side .grupo summary::after{display:none}
     patro = (cfg.patrocinadores || []).slice();
     renderPatro();
     radios = (cfg.radios || []).slice();
+    radioGrade = (cfg.radioGrade || []).slice();
+    renderRadioGrade();
     renderRadios();
     locutores = (cfg.locutores || []).slice();
     programacao = (cfg.programacao || []).slice();
@@ -1170,52 +1181,74 @@ body.recolhido .side .grupo summary::after{display:none}
     $("msg").textContent = "Patrocinador adicionado. Clique em Salvar e publicar.";
   };
 
+  let radioGrade = [];
+  const DIAS_CURTOS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  function resumoDiasRg(dias){
+    const d = (dias || []).slice().sort((a, b) => a - b).join(",");
+    if(d === "0,1,2,3,4,5,6") return "Todos os dias";
+    if(d === "1,2,3,4,5") return "Seg a Sex";
+    if(d === "1,2,3,4,5,6") return "Seg a Sáb";
+    return (dias || []).slice().sort((a, b) => a - b).map(x => DIAS_CURTOS[x]).join(", ");
+  }
   function renderRadios(){
     const ul = $("radioLista"); ul.innerHTML = "";
     radios.forEach((r, i) => {
-      const li = document.createElement("li");
-      li.style.margin = "6px 0";
-      const dias = (r.dias || []);
-      const quando = r.inicio && r.fim
-        ? " · " + r.inicio + " às " + r.fim + " · " + (dias.length === 7 ? "todos os dias" : dias.slice().sort((a, b) => a - b).map(d => ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][d]).join(", "))
-        : " · rádio padrão";
-      li.appendChild(document.createTextNode(r.nome + quando + " · " + r.url + " "));
-      const b = document.createElement("button");
-      b.className = "btn alt"; b.type = "button"; b.textContent = "Remover";
-      b.style.padding = "4px 10px";
-      b.onclick = () => { radios.splice(i, 1); renderRadios(); };
-      li.appendChild(b);
-      ul.appendChild(li);
+      const li = document.createElement("li"); li.style.margin = "6px 0";
+      li.appendChild(document.createTextNode(r.nome + " · " + r.url + " "));
+      const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover";
+      b.onclick = () => {
+        const nome = radios[i].nome;
+        radios.splice(i, 1);
+        radioGrade = radioGrade.filter(g => g.radio !== nome);
+        if(cfg.radio24 === nome) cfg.radio24 = "";
+        renderRadios(); renderRadioGrade();
+      };
+      li.appendChild(b); ul.appendChild(li);
     });
     const sel = $("cfgRadio24"); sel.innerHTML = "";
     const vazio = document.createElement("option"); vazio.value = ""; vazio.textContent = "(nenhuma)";
     sel.appendChild(vazio);
     radios.forEach(r => { const o = document.createElement("option"); o.value = r.nome; o.textContent = r.nome; sel.appendChild(o); });
     sel.value = cfg.radio24 || "";
+    const hr = $("horRadio"); const atual = hr.value; hr.innerHTML = "";
+    radios.forEach(r => { const o = document.createElement("option"); o.value = r.nome; o.textContent = r.nome; hr.appendChild(o); });
+    hr.value = atual || (radios[0] ? radios[0].nome : "");
   }
-
+  function renderRadioGrade(){
+    const ul = $("horLista"); ul.innerHTML = "";
+    if(!radioGrade.length){
+      const li = document.createElement("li"); li.textContent = "Nenhum horário cadastrado. Fora de qualquer horário, toca a rádio padrão.";
+      ul.appendChild(li); return;
+    }
+    radioGrade.map((g, i) => ({g, i})).sort((a, b) => a.g.inicio.localeCompare(b.g.inicio)).forEach(({g, i}) => {
+      const li = document.createElement("li"); li.style.margin = "6px 0";
+      li.appendChild(document.createTextNode(g.inicio + " às " + g.fim + " · " + resumoDiasRg(g.dias) + " · " + g.radio + " "));
+      const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover";
+      b.onclick = () => { radioGrade.splice(i, 1); renderRadioGrade(); };
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
   $("radioAdd").onclick = () => {
     const nome = $("radioNome").value.trim();
     const url = $("radioUrl").value.trim();
     if(!nome || !url){ $("msg").textContent = "Informe o nome e o endereço da rádio."; return; }
-    // Mesmo nome: atualiza o endereço da rádio existente, em vez de criar outra com o mesmo nome
-    const inicio = $("radioInicio").value, fim = $("radioFim").value;
-    const dias = Array.from(document.querySelectorAll(".rad-dia")).filter(c => c.checked).map(c => Number(c.value));
-    if((inicio && !fim) || (!inicio && fim)){ $("msg").textContent = "Informe início e término, ou deixe os dois em branco."; return; }
-    if(inicio && !dias.length){ $("msg").textContent = "Marque pelo menos um dia da semana para o horário."; return; }
-    const dados = {nome: nome, url: url, dias: dias, inicio: inicio || "", fim: fim || ""};
     const existente = radios.find(r => r.nome === nome);
-    if(existente) Object.assign(existente, dados); else radios.push(dados);
-    $("radioNome").value = ""; $("radioUrl").value = ""; $("radioInicio").value = ""; $("radioFim").value = "";
+    if(existente) existente.url = url; else radios.push({nome: nome, url: url});
+    $("radioNome").value = ""; $("radioUrl").value = "";
     renderRadios();
-    if(!inicio){
-      // Sem horário: vira a rádio padrão (fora de qualquer faixa)
-      cfg.radio24 = nome;
-      $("cfgRadio24").value = nome;
-      $("msg").textContent = "Rádio \"" + nome + "\" é a rádio padrão. Clique em Salvar e publicar.";
-    } else {
-      $("msg").textContent = "Rádio \"" + nome + "\" com horário adicionada. Clique em Salvar e publicar.";
-    }
+    $("msg").textContent = "Rádio \"" + nome + "\" cadastrada. Clique em Salvar e publicar.";
+  };
+  $("horAdd").onclick = () => {
+    const radio = $("horRadio").value;
+    const inicio = $("horInicio").value, fim = $("horFim").value;
+    const dias = Array.from(document.querySelectorAll(".hr-dia")).filter(c => c.checked).map(c => Number(c.value));
+    if(!radio){ $("msg").textContent = "Cadastre uma rádio antes de montar o horário."; return; }
+    if(!inicio || !fim){ $("msg").textContent = "Informe o horário de início e de término."; return; }
+    if(inicio >= fim){ $("msg").textContent = "O término precisa ser depois do início."; return; }
+    if(!dias.length){ $("msg").textContent = "Marque pelo menos um dia da semana."; return; }
+    radioGrade.push({radio: radio, inicio: inicio, fim: fim, dias: dias});
+    renderRadioGrade();
+    $("msg").textContent = "Horário adicionado. Clique em Salvar e publicar.";
   };
 
   function isoDia(d){
@@ -1743,6 +1776,7 @@ body.recolhido .side .grupo summary::after{display:none}
       patrocinadores: patro,
       radios: radios,
       radio24: $("cfgRadio24").value,
+      radioGrade: radioGrade,
       locutores: locutores,
       programacao: programacao,
       estilos: estilosEdit,
