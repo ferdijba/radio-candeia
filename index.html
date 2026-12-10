@@ -539,8 +539,8 @@ body.recolhido .side .grupo summary::after{display:none}
         <div class="grid2" style="margin-bottom:12px">
           <label>Notícias por linha (computador)<select id="cfgNotCol"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
           <div class="grid2" style="gap:12px">
-            <label>Quantidade no computador<input type="number" id="cfgNotQtd" min="1" max="20"></label>
-            <label>Quantidade no celular<input type="number" id="cfgNotQtdCel" min="1" max="10"></label>
+            <label>Notícias por tela no computador<input type="number" id="cfgNotQtd" min="1" max="20"></label>
+            <label>Notícias por tela no celular<input type="number" id="cfgNotQtdCel" min="1" max="10"></label>
           </div>
         </div>
         <div class="hint" style="margin:0 0 8px">Notícias manuais</div>
@@ -814,15 +814,18 @@ body.recolhido .side .grupo summary::after{display:none}
     return new Date(ms).toLocaleDateString("pt-BR");
   }
   let ultimasNoticias = [];
+  let notPagina = 0, notPausado = false, notTimer = null;
   const telaCel = window.matchMedia("(max-width:860px)");
   telaCel.addEventListener("change", () => renderNoticias(ultimasNoticias));
-  function renderNoticias(itens){
-    ultimasNoticias = itens;
+  // Carrossel: cada "página" mostra a quantidade configurada (computador ou celular)
+  function notPorPagina(){ return telaCel.matches ? (cfg.noticiasQtdCel || 4) : (cfg.noticiasQtd || 8); }
+  function paginasNot(){ return Math.max(1, Math.ceil(ultimasNoticias.length / notPorPagina())); }
+  function desenhaPagina(){
     const grade = $("notsGrade"); grade.innerHTML = "";
     const cel = telaCel.matches;
     grade.style.setProperty("--nc", cel ? 2 : (cfg.noticiasColunas || 4));
-    const maximo = cel ? (cfg.noticiasQtdCel || 4) : (cfg.noticiasQtd || 8);
-    itens.slice(0, maximo).forEach(n => {
+    const tam = notPorPagina();
+    ultimasNoticias.slice(notPagina * tam, notPagina * tam + tam).forEach(n => {
       const a = document.createElement("article"); a.className = "not";
       const cat = document.createElement("span"); cat.className = "not-cat"; cat.textContent = n.categoria || n.fonte || "Notícia";
       const h = document.createElement("h4");
@@ -834,6 +837,36 @@ body.recolhido .side .grupo summary::after{display:none}
       a.append(cat, h, p, m);
       grade.appendChild(a);
     });
+    const total = paginasNot();
+    $("notsAnt").disabled = total < 2; $("notsProx").disabled = total < 2;
+    const pontos = $("notsPontos"); pontos.innerHTML = "";
+    if(total > 1) for(let i = 0; i < total; i++){
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", "Página " + (i + 1));
+      if(i === notPagina) b.className = "on";
+      b.onclick = () => irPagina(i, true);
+      pontos.appendChild(b);
+    }
+  }
+  function irPagina(i, manual){
+    const total = paginasNot();
+    notPagina = ((i % total) + total) % total;
+    desenhaPagina();
+    if(manual) iniciarCarrossel();
+  }
+  function iniciarCarrossel(){
+    clearInterval(notTimer);
+    notTimer = setInterval(() => { if(!notPausado) irPagina(notPagina + 1, false); }, 8000);
+  }
+  $("notsAnt").onclick = () => irPagina(notPagina - 1, true);
+  $("notsProx").onclick = () => irPagina(notPagina + 1, true);
+  $("notsCar").addEventListener("mouseenter", () => notPausado = true);
+  $("notsCar").addEventListener("mouseleave", () => notPausado = false);
+
+  function renderNoticias(itens){
+    ultimasNoticias = itens.slice(0, 40);
+    if(notPagina >= paginasNot()) notPagina = 0;
+    desenhaPagina();
+    iniciarCarrossel();
     $("notsInfo").textContent = itens.length ? "" : "Nenhuma notícia por enquanto.";
 
     const trilha = $("trilha"); trilha.innerHTML = "";
@@ -852,8 +885,11 @@ body.recolhido .side .grupo summary::after{display:none}
     try{
       const r = await fetch("/api/news", {cache: "no-store"});
       const j = r.ok ? await r.json() : {itens: []};
-      renderNoticias(j.itens || []);
-    }catch(e){ renderNoticias([]); }
+      const itens = j.itens || [];
+      // Se a busca falhar ou vier vazia, mantém as notícias que já estavam na tela
+      if(!itens.length && ultimasNoticias.length) return;
+      renderNoticias(itens);
+    }catch(e){ if(!ultimasNoticias.length) renderNoticias([]); }
   }
   setInterval(carregarNoticias, 5 * 60 * 1000);
 
