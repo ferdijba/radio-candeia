@@ -13,7 +13,6 @@ const DEFAULTS = {
   patrocinadores: [],
   radios: [],
   radio24: '',
-  radioGrade: [],
   locutores: [],
   programacao: [],
   casterEmbed: '',
@@ -114,15 +113,10 @@ function limpar(body) {
     } else if (k === 'radios') {
       out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 30).map(r => ({
         nome: String((r && r.nome) || '').slice(0, 80),
-        url: String((r && r.url) || '').slice(0, 500)
-      }));
-    } else if (k === 'radioGrade') {
-      out[k] = (Array.isArray(body[k]) ? body[k] : []).slice(0, 60).map(g => ({
-        nome: String((g && g.nome) || '').slice(0, 80),
-        url: String((g && g.url) || '').slice(0, 500),
-        dias: Array.isArray(g && g.dias) ? [...new Set(g.dias.map(Number).filter(n => n >= 0 && n <= 6))].sort() : [0, 1, 2, 3, 4, 5, 6],
-        inicio: /^\d{2}:\d{2}$/.test(g && g.inicio) ? g.inicio : '00:00',
-        fim: /^\d{2}:\d{2}$/.test(g && g.fim) ? g.fim : '23:59'
+        url: String((r && r.url) || '').slice(0, 500),
+        dias: Array.isArray(r && r.dias) ? [...new Set(r.dias.map(Number).filter(n => n >= 0 && n <= 6))].sort() : [0, 1, 2, 3, 4, 5, 6],
+        inicio: /^\d{2}:\d{2}$/.test(r && r.inicio) ? r.inicio : '',
+        fim: /^\d{2}:\d{2}$/.test(r && r.fim) ? r.fim : ''
       }));
     } else if (typeof DEFAULTS[k] === 'number') {
       out[k] = Math.min(20, Math.max(1, parseInt(body[k], 10) || DEFAULTS[k]));
