@@ -711,7 +711,7 @@ body.recolhido .side .grupo summary::after{display:none}
   }
   // Prioridade: transmissão ao vivo própria > faixa de rádio externa do horário > rádio padrão 24 horas
   function urlAtiva(){
-    if(cfg.live) return cfg.stream ? {url: cfg.stream, nome: "ao vivo", externa: false} : null;
+    if(cfg.live && cfg.stream) return {url: cfg.stream, nome: "ao vivo", externa: false};
     const f = faixaAgora();
     if(f) return {url: f.url, nome: f.nome || "rádio parceira", externa: true};
     const r = (cfg.radios || []).find(x => x.nome === cfg.radio24);
@@ -1042,7 +1042,7 @@ body.recolhido .side .grupo summary::after{display:none}
 
   playBtn.onclick = () => {
     const ativa = urlAtiva();
-    if(!ativa){ status.textContent = cfg.live ? "A transmissão ao vivo está no vídeo do YouTube ao lado." : "Nenhuma transmissão configurada para tocar agora."; return; }
+    if(!ativa){ status.textContent = "Nenhuma transmissão configurada para tocar agora."; return; }
     const streamAgora = ativa.url;
     if(audio.paused){
       carregarFonte(streamAgora);
@@ -1266,11 +1266,8 @@ body.recolhido .side .grupo summary::after{display:none}
   }
   // Linha "Agora" no topo do admin: mostra o que vai tocar neste momento
   function previsaoAdmin(){
-    if($("cfgLive").checked){
-      if($("cfgStream").value.trim()) return "transmissão própria (AO VIVO marcado, tem prioridade sobre as rádios).";
-      if($("cfgYt").value.trim()) return "transmissão própria pelo YouTube (AO VIVO marcado).";
-      return "AO VIVO marcado, mas sem endereço de áudio nem link do YouTube.";
-    }
+    // Só o endereço de áudio da transmissão própria tem prioridade; sem ele, a programação toca
+    if($("cfgLive").checked && $("cfgStream").value.trim()) return "transmissão própria (AO VIVO marcado, tem prioridade sobre as rádios).";
     const d = agoraSP(), dia = d.getDay(), min = d.getHours() * 60 + d.getMinutes();
     const g = radioGrade.find(g => (g.dias || []).includes(dia) && (() => {
       const a = minutosDe(g.inicio), b = minutosDe(g.fim);
