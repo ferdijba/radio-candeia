@@ -437,10 +437,10 @@ body.recolhido .side .grupo summary::after{display:none}
       <div class="grid2">
         <label>Endereço do streaming (URL)<input type="text" id="cfgStream" placeholder="https://seuservidor/metamorfose.mp3 ou .m3u8"></label>
         <label>Link da transmissão no YouTube<input type="text" id="cfgYt" placeholder="https://youtube.com/watch?v=... ou /live/..."></label>
-        <label>Nome do locutor<input type="text" id="cfgLocutor"></label>
+        <label>Nome do locutor (busca no cadastro de locutores)<input type="text" id="cfgLocutor" list="locOpcoes" autocomplete="off" placeholder="Digite para buscar um locutor cadastrado"></label>
+        <datalist id="locOpcoes"></datalist>
         <label>Nome do programa<input type="text" id="cfgPrograma"></label>
         <label>Estilo em exibição<select id="cfgGenero"></select></label>
-        <label>Foto do locutor (quando estiver AO VIVO)<input type="file" id="cfgFotoArq" accept="image/*"></label>
         <label>Foto ou logo para quando estiver FORA DO AR<input type="file" id="cfgFotoOffArq" accept="image/*"></label>
         <label class="check"><input type="checkbox" id="cfgLive"> Transmitir AO VIVO agora (desmarcado = rádio 24 horas)</label>
         <div style="margin-top:12px;font-size:13px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Exibição na tela</div>
@@ -1007,7 +1007,8 @@ body.recolhido .side .grupo summary::after{display:none}
     renderProgAdmin();
     $("cfgCasterEmbed").value = cfg.casterEmbed || "";
     const fa = $("fotoAtual");
-    if(cfg.foto){ fa.src = cfg.foto; fa.style.display = "block"; } else { fa.style.display = "none"; }
+    const fotoLoc = (locPorNome(cfg.locutor) || {}).foto || "";
+    if(fotoLoc){ fa.src = fotoLoc; fa.style.display = "block"; } else { fa.style.display = "none"; }
     const fo = $("fotoOffAtual");
     if(cfg.fotoOff){ fo.src = cfg.fotoOff; fo.style.display = "block"; } else { fo.style.display = "none"; }
     locutores = (cfg.locutores || []).slice();
@@ -1038,14 +1039,7 @@ body.recolhido .side .grupo summary::after{display:none}
     }
   });
 
-  $("cfgFotoArq").addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if(!file) return;
-    fotoNova = await reduzirImagem(file);
-    $("fotoAtual").src = fotoNova;
-    $("fotoAtual").style.display = "block";
-    $("msg").textContent = "Foto pronta. Clique em Salvar e publicar.";
-  });
+  // A foto do locutor vem sempre do cadastro de locutores (não há upload separado aqui)
 
   $("cfgFotoOffArq").addEventListener("change", async (e) => {
     const file = e.target.files[0];
@@ -1159,7 +1153,8 @@ body.recolhido .side .grupo summary::after{display:none}
   function dadosNoAr(){
     const p = programaAgora();
     // Sem programa na grade, quem fica no ar é o DJ padrão (se houver um marcado)
-    const dj = p ? null : (locutores.find(l => l.padrao) || null);
+    // Sem programa: usa o locutor escrito no campo de cima (se estiver no cadastro); senão, o DJ padrão
+    const dj = p ? null : (locPorNome(cfg.locutor) || locutores.find(l => l.padrao) || null);
     const loc = p ? (p.locutor ? locPorNome(p.locutor) : null) : dj;
     return {
       programa: p ? p.programa : cfg.programa,
@@ -1296,6 +1291,8 @@ body.recolhido .side .grupo summary::after{display:none}
     const vazio = document.createElement("option"); vazio.value = ""; vazio.textContent = "(sem locutor)"; sel.appendChild(vazio);
     locutores.forEach(l => { const o = document.createElement("option"); o.value = l.nome; o.textContent = l.nome; sel.appendChild(o); });
     sel.value = atual || "";
+    const dl = $("locOpcoes"); dl.innerHTML = "";
+    locutores.forEach(l => { const o = document.createElement("option"); o.value = l.nome; dl.appendChild(o); });
   }
 
   let estilosEdit = [];
@@ -1431,6 +1428,7 @@ body.recolhido .side .grupo summary::after{display:none}
     $("locX").value = l.x || "";
     $("locFacebook").value = l.facebook || "";
     $("locTiktok").value = l.tiktok || "";
+    $("locPadrao").checked = !!l.padrao;
     $("locAdd").textContent = "Salvar alteração";
     $("locCancelar").style.display = "";
     $("msg").textContent = "Editando " + l.nome + ". Altere os dados e clique em Salvar alteração, depois em Salvar e publicar.";
@@ -1450,8 +1448,11 @@ body.recolhido .side .grupo summary::after{display:none}
       instagram: $("locInstagram").value.trim(),
       x: $("locX").value.trim(),
       facebook: $("locFacebook").value.trim(),
-      tiktok: $("locTiktok").value.trim()
+      tiktok: $("locTiktok").value.trim(),
+      padrao: $("locPadrao").checked
     };
+    // Só um DJ padrão por vez: ao marcar um, os outros são desmarcados
+    if(dados.padrao) locutores.forEach((l, i) => { if(i !== locEditIdx) l.padrao = false; });
     if(antigo){
       // Se o nome mudou, a programação que usa o nome antigo passa a usar o novo
       if(antigo.nome !== nome) programacao.forEach(p => { if(p.locutor === antigo.nome) p.locutor = nome; });
@@ -1653,7 +1654,7 @@ body.recolhido .side .grupo summary::after{display:none}
       locutor: $("cfgLocutor").value.trim() || "Locutor a definir",
       programa: $("cfgPrograma").value.trim() || "Programa",
       genero: $("cfgGenero").value,
-      foto: fotoNova !== null ? fotoNova : cfg.foto,
+      foto: cfg.foto || "",
       fotoOff: fotoOffNova !== null ? fotoOffNova : cfg.fotoOff,
       live: $("cfgLive").checked,
       patrocinadores: patro,
