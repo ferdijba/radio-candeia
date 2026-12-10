@@ -274,6 +274,13 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
 
 .hero .controls,#status{display:none !important}
 .genre{color:#f0823a;border-color:rgba(240,130,58,.55);font-weight:800;letter-spacing:.4px;font-size:14px;background:rgba(240,130,58,.08)}
+
+.nots{grid-template-columns:repeat(var(--nc,4),minmax(0,1fr))}
+.not{min-width:0}
+.not h4{overflow-wrap:anywhere}
+body.recolhido .grupo summary{font-size:0}
+body.recolhido .side .recolher{margin:0 auto 12px;align-self:center}
+body.recolhido .side .grupo summary::after{display:none}
 </style>
 </head>
 <body>
@@ -283,6 +290,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     <div><strong>Metamorfose Web</strong><small>WEB RÁDIO · 24 HORAS</small></div>
   </div>
 
+  <button class="recolher" id="recolher" aria-label="Recolher menu">☰</button>
   <details class="grupo" open>
     <summary>Rádio</summary>
     <a class="item-menu" href="#ao-vivo"><span class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span><span class="txt">Ao vivo</span></a>
@@ -490,6 +498,13 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
         </div>
       </div>
       <div style="margin-top:18px">
+        <div class="grid2" style="margin-bottom:12px">
+          <label>Notícias por linha (computador)<select id="cfgNotCol"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+          <div class="grid2" style="gap:12px">
+            <label>Quantidade no computador<input type="number" id="cfgNotQtd" min="1" max="20"></label>
+            <label>Quantidade no celular<input type="number" id="cfgNotQtdCel" min="1" max="10"></label>
+          </div>
+        </div>
         <div class="hint" style="margin:0 0 8px">Notícias manuais</div>
         <div class="grid2">
           <label>Título<input type="text" id="nTitulo"></label>
@@ -721,6 +736,7 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
   // ----- menu lateral e notícias -----
   let noticiasManuais = [];
   $("hamb").onclick = () => document.body.classList.toggle("menu-aberto");
+  $("recolher").onclick = () => document.body.classList.toggle("recolhido");
   $("veu").onclick = () => document.body.classList.remove("menu-aberto");
   $("dataHoje").textContent = new Date().toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long"});
   document.querySelectorAll("#menuLateral a").forEach(a => a.addEventListener("click", () => document.body.classList.remove("menu-aberto")));
@@ -734,9 +750,16 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     if(min < 1440) return "há " + Math.round(min / 60) + " h";
     return new Date(ms).toLocaleDateString("pt-BR");
   }
+  let ultimasNoticias = [];
+  const telaCel = window.matchMedia("(max-width:860px)");
+  telaCel.addEventListener("change", () => renderNoticias(ultimasNoticias));
   function renderNoticias(itens){
+    ultimasNoticias = itens;
     const grade = $("notsGrade"); grade.innerHTML = "";
-    itens.slice(0, 12).forEach(n => {
+    const cel = telaCel.matches;
+    grade.style.setProperty("--nc", cel ? 2 : (cfg.noticiasColunas || 4));
+    const maximo = cel ? (cfg.noticiasQtdCel || 4) : (cfg.noticiasQtd || 8);
+    itens.slice(0, maximo).forEach(n => {
       const a = document.createElement("article"); a.className = "not";
       const cat = document.createElement("span"); cat.className = "not-cat"; cat.textContent = n.categoria || n.fonte || "Notícia";
       const h = document.createElement("h4");
@@ -858,6 +881,9 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
     renderEstilos();
     $("cfgExibirNoticias").checked = cfg.exibirNoticias !== false;
     $("cfgExibirAnuncios").checked = !!cfg.exibirAnuncios;
+    $("cfgNotCol").value = String(cfg.noticiasColunas || 4);
+    $("cfgNotQtd").value = cfg.noticiasQtd || 8;
+    $("cfgNotQtdCel").value = cfg.noticiasQtdCel || 4;
     noticiasManuais = Array.isArray(cfg.noticias) ? cfg.noticias.slice() : [];
     renderNoticiasAdmin();
     $("cfgAutoPlay").checked = cfg.autoPlay !== false;
@@ -1450,6 +1476,9 @@ main{width:100%;max-width:none;margin:0;padding:22px 26px 140px;display:grid;gri
       exibirNoticias: $("cfgExibirNoticias").checked,
       exibirAnuncios: $("cfgExibirAnuncios").checked,
       noticias: noticiasManuais,
+      noticiasColunas: Number($("cfgNotCol").value),
+      noticiasQtd: Number($("cfgNotQtd").value),
+      noticiasQtdCel: Number($("cfgNotQtdCel").value),
       autoPlay: $("cfgAutoPlay").checked
     };
     if(body.yt && !youtubeId(body.yt)){
