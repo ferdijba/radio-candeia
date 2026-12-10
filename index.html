@@ -49,6 +49,13 @@ main>*{min-width:0;max-width:100%}
 .program{font-size:13px;color:var(--gold);font-weight:800;letter-spacing:2px;text-transform:uppercase}
 .info h2{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;text-transform:uppercase}
 .host{color:var(--muted);font-size:17px}
+.redes{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.redes a{font-size:13px;color:var(--gold);text-decoration:none;border:1px solid rgba(240,180,41,.35);border-radius:999px;padding:3px 10px}
+.redes a:hover{background:rgba(240,180,41,.12)}
+.acessos-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.acessos-cards div{border:1px solid rgba(240,180,41,.25);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.acessos-cards b{display:block;font-size:24px;color:var(--gold);margin-top:4px}
+@media (max-width:600px){.acessos-cards{grid-template-columns:1fr}}
 .genre{display:inline-block;align-self:flex-start;background:var(--panel2);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13px}
 .eq{display:flex;gap:4px;align-items:flex-end;height:36px}
 .eq{height:44px;gap:5px}
@@ -331,6 +338,7 @@ body.recolhido .side .grupo summary::after{display:none}
       <div class="program" id="programa">Programa da tarde</div>
       <h2>Todos os estilos, o dia inteiro</h2>
       <div class="host" id="locutor">Com o locutor a definir</div>
+      <div class="redes" id="locRedes"></div>
       <span class="genre" id="genero">Gênero: Variado</span>
       <div class="controls">
         <button class="btn" id="playBtn">&#9654; Ouvir ao vivo</button>
@@ -392,10 +400,19 @@ body.recolhido .side .grupo summary::after{display:none}
     </form>
     <div class="msg" id="msg"></div>
     <div id="painel" style="display:none;margin-top:18px">
+      <div style="margin-bottom:18px">
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Acessos ao site</h3>
+        <div class="acessos-cards">
+          <div>Total de acessos<b id="acTotal">–</b></div>
+          <div>Acessos hoje<b id="acHoje">–</b></div>
+          <div>Visitantes únicos hoje<b id="acUnicos">–</b></div>
+        </div>
+        <ul id="acLista" style="padding-left:18px;margin:0;font-size:14px"></ul>
+        <div style="margin-top:10px"><button class="btn alt" type="button" id="acAtualizar">Atualizar acessos</button></div>
+      </div>
       <div class="grid2">
         <label>Endereço do streaming (URL)<input type="text" id="cfgStream" placeholder="https://seuservidor/metamorfose.mp3 ou .m3u8"></label>
         <label>Link da transmissão no YouTube<input type="text" id="cfgYt" placeholder="https://youtube.com/watch?v=... ou /live/..."></label>
-        <label>Canal do locutor no YouTube<input type="text" id="cfgCanal" placeholder="https://youtube.com/@seucanal"></label>
         <label>Nome do locutor<input type="text" id="cfgLocutor"></label>
         <label>Nome do programa<input type="text" id="cfgPrograma"></label>
         <label>Estilo em exibição<select id="cfgGenero"></select></label>
@@ -431,12 +448,20 @@ body.recolhido .side .grupo summary::after{display:none}
         <label style="margin-top:14px">Rádio que toca quando estiver offline<select id="cfgRadio24"></select></label>
       </div>
       <div style="margin-top:18px">
-        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Locutores</h3>
+        <h3 style="font-size:13px;margin:0 0 10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">Cadastro de locutores</h3>
         <div class="grid2">
           <label>Nome do locutor<input type="text" id="locNome" placeholder="Ex.: Kako Bromer"></label>
           <label>Foto do locutor<input type="file" id="locFotoArq" accept="image/*"></label>
+          <label>Canal do YouTube<input type="text" id="locYoutube" placeholder="https://youtube.com/@seucanal"></label>
+          <label>Instagram<input type="text" id="locInstagram" placeholder="https://instagram.com/seuperfil"></label>
+          <label>X (Twitter)<input type="text" id="locX" placeholder="https://x.com/seuperfil"></label>
+          <label>Facebook<input type="text" id="locFacebook" placeholder="https://facebook.com/seuperfil"></label>
+          <label>TikTok<input type="text" id="locTiktok" placeholder="https://tiktok.com/@seuperfil"></label>
         </div>
-        <div style="margin-top:10px"><button class="btn alt" type="button" id="locAdd">Adicionar locutor</button></div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn alt" type="button" id="locAdd">Adicionar locutor</button>
+          <button class="btn alt" type="button" id="locCancelar" style="display:none">Cancelar edição</button>
+        </div>
         <ul id="locLista" style="padding-left:18px;margin:14px 0 0"></ul>
       </div>
       <div style="margin-top:18px">
@@ -649,10 +674,35 @@ body.recolhido .side .grupo summary::after{display:none}
         ? "Este link ainda não é de um vídeo ou transmissão. Use o link de um vídeo ou de uma live."
         : "A transmissão do YouTube aparece aqui quando o locutor estiver no ar.";
     }
+    atualizarLinkCanal();
+  }
+
+  // Link "Abrir canal no YouTube" aponta para o canal do locutor no ar (ou para o link geral)
+  function atualizarLinkCanal(){
     const canal = $("ytCanal");
-    const link = cfg.canal || cfg.yt;
-    if(link){ canal.href = link; canal.style.display = "inline-flex"; }
+    const loc = locPorNome(dadosNoAr().locutor);
+    const link = (loc && loc.youtube) || cfg.yt;
+    if(link){ canal.href = normalizaLink(link); canal.style.display = "inline-flex"; }
     else canal.style.display = "none";
+  }
+  function normalizaLink(u){
+    u = String(u || "").trim();
+    if(!u) return "";
+    return /^https?:\/\//i.test(u) ? u : "https://" + u;
+  }
+  // Redes sociais do locutor no ar, exibidas sob o nome dele
+  function renderRedes(){
+    const box = $("locRedes"); box.innerHTML = "";
+    const loc = locPorNome(dadosNoAr().locutor);
+    if(!loc) return;
+    [["YouTube", loc.youtube], ["Instagram", loc.instagram], ["X", loc.x], ["Facebook", loc.facebook], ["TikTok", loc.tiktok]]
+      .forEach(([nome, url]) => {
+        if(!url) return;
+        const a = document.createElement("a");
+        a.href = normalizaLink(url); a.target = "_blank"; a.rel = "noopener";
+        a.textContent = nome;
+        box.appendChild(a);
+      });
   }
 
   function renderPhoto(){
@@ -867,7 +917,6 @@ body.recolhido .side .grupo summary::after{display:none}
   function preencherAdmin(){
     $("cfgStream").value = cfg.stream || "";
     $("cfgYt").value = cfg.yt || "";
-    $("cfgCanal").value = cfg.canal || "";
     $("cfgLocutor").value = cfg.locutor || "";
     $("cfgPrograma").value = cfg.programa || "";
     $("cfgGenero").value = cfg.genero || "Variado";
@@ -917,6 +966,7 @@ body.recolhido .side .grupo summary::after{display:none}
         $("painel").style.display = "block";
         preencherAdmin();
         carregarAudiencia();
+        carregarAcessos();
         $("msg").textContent = "Acesso liberado.";
       } else {
         $("painel").style.display = "none";
@@ -1061,6 +1111,8 @@ body.recolhido .side .grupo summary::after{display:none}
     $("locutor").textContent = "Com " + (d.locutor || "o locutor a definir");
     $("genero").textContent = d.estilo || cfg.genero || "";
     renderPhoto();
+    renderRedes();
+    atualizarLinkCanal();
     syncBotoes();
   }
   function descrProg(p){
@@ -1168,9 +1220,14 @@ body.recolhido .side .grupo summary::after{display:none}
     locutores.forEach((l, i) => {
       const li = document.createElement("li"); li.style.margin = "6px 0";
       li.appendChild(document.createTextNode(l.nome + (l.foto ? " (com foto)" : " (sem foto)") + " "));
+      const e = document.createElement("button"); e.className = "btn alt"; e.type = "button"; e.textContent = "Editar"; e.style.padding = "4px 10px"; e.style.marginRight = "6px";
+      e.onclick = () => editarLocutor(i);
       const b = document.createElement("button"); b.className = "btn alt"; b.type = "button"; b.textContent = "Remover"; b.style.padding = "4px 10px";
-      b.onclick = () => { locutores.splice(i, 1); renderLocutores(); };
-      li.appendChild(b); ul.appendChild(li);
+      b.onclick = () => {
+        if(i === locEditIdx) limparFormLoc();
+        locutores.splice(i, 1); renderLocutores();
+      };
+      li.appendChild(e); li.appendChild(b); ul.appendChild(li);
     });
     const sel = $("progLocutor"); const atual = sel.value; sel.innerHTML = "";
     const vazio = document.createElement("option"); vazio.value = ""; vazio.textContent = "(sem locutor)"; sel.appendChild(vazio);
@@ -1293,14 +1350,55 @@ body.recolhido .side .grupo summary::after{display:none}
     $("msg").textContent = "Foto do locutor pronta. Clique em Adicionar locutor e depois em Salvar e publicar.";
   });
 
+  let locEditIdx = -1;
+  function limparFormLoc(){
+    locEditIdx = -1; locFotoNova = null;
+    ["locNome", "locFotoArq", "locYoutube", "locInstagram", "locX", "locFacebook", "locTiktok"].forEach(id => $(id).value = "");
+    $("locAdd").textContent = "Adicionar locutor";
+    $("locCancelar").style.display = "none";
+  }
+  function editarLocutor(i){
+    const l = locutores[i]; if(!l) return;
+    locEditIdx = i; locFotoNova = null;
+    $("locNome").value = l.nome || "";
+    $("locFotoArq").value = "";
+    $("locYoutube").value = l.youtube || "";
+    $("locInstagram").value = l.instagram || "";
+    $("locX").value = l.x || "";
+    $("locFacebook").value = l.facebook || "";
+    $("locTiktok").value = l.tiktok || "";
+    $("locAdd").textContent = "Salvar alteração";
+    $("locCancelar").style.display = "";
+    $("msg").textContent = "Editando " + l.nome + ". Altere os dados e clique em Salvar alteração, depois em Salvar e publicar.";
+    $("admin").scrollIntoView({behavior: "smooth", block: "start"});
+  }
+  $("locCancelar").onclick = () => { limparFormLoc(); $("msg").textContent = ""; };
+
   $("locAdd").onclick = () => {
     const nome = $("locNome").value.trim();
     if(!nome){ $("msg").textContent = "Informe o nome do locutor."; return; }
-    if(locutores.some(l => l.nome === nome)){ $("msg").textContent = "Já existe um locutor com esse nome."; return; }
-    locutores.push({nome: nome, foto: locFotoNova || ""});
-    locFotoNova = null; $("locNome").value = ""; $("locFotoArq").value = "";
+    if(locutores.some((l, i) => l.nome === nome && i !== locEditIdx)){ $("msg").textContent = "Já existe um locutor com esse nome."; return; }
+    const antigo = locEditIdx >= 0 ? locutores[locEditIdx] : null;
+    const dados = {
+      nome: nome,
+      foto: locFotoNova !== null ? locFotoNova : (antigo ? antigo.foto : ""),
+      youtube: $("locYoutube").value.trim(),
+      instagram: $("locInstagram").value.trim(),
+      x: $("locX").value.trim(),
+      facebook: $("locFacebook").value.trim(),
+      tiktok: $("locTiktok").value.trim()
+    };
+    if(antigo){
+      // Se o nome mudou, a programação que usa o nome antigo passa a usar o novo
+      if(antigo.nome !== nome) programacao.forEach(p => { if(p.locutor === antigo.nome) p.locutor = nome; });
+      locutores[locEditIdx] = dados;
+    } else {
+      locutores.push(dados);
+    }
+    const msgFinal = antigo ? "Locutor alterado. Clique em Salvar e publicar." : "Locutor adicionado. Clique em Salvar e publicar.";
+    limparFormLoc();
     renderLocutores();
-    $("msg").textContent = "Locutor adicionado. Clique em Salvar e publicar.";
+    $("msg").textContent = msgFinal;
   };
 
   $("progAdd").onclick = () => {
@@ -1447,6 +1545,40 @@ body.recolhido .side .grupo summary::after{display:none}
   }
 
   $("audAtualizar").onclick = carregarAudiencia;
+  // Dashboard de acessos (conta cada carregamento da página)
+  function carregarAcessos(){
+    if(!senhaAtual) return;
+    const lista = $("acLista");
+    fetch("/api/acessos", {headers:{"x-admin-password": senhaAtual}, cache:"no-store"})
+      .then(r => r.json().then(j => ({ok: r.ok, j})))
+      .then(({ok, j}) => {
+        lista.innerHTML = "";
+        if(!ok){ lista.textContent = j.error || "Não foi possível carregar os acessos."; return; }
+        $("acTotal").textContent = j.total.visitas;
+        $("acHoje").textContent = j.hoje.visitas;
+        $("acUnicos").textContent = j.hoje.unicos;
+        if(!j.dias.length){ lista.textContent = "Ainda não há acessos registrados."; return; }
+        j.dias.forEach(d => {
+          const li = document.createElement("li");
+          li.textContent = d.dia + ": " + d.visitas + (d.visitas === 1 ? " acesso" : " acessos") + " (" + d.unicos + (d.unicos === 1 ? " visitante" : " visitantes") + ")";
+          lista.appendChild(li);
+        });
+      })
+      .catch(() => { lista.textContent = "Não foi possível carregar os acessos."; });
+  }
+  $("acAtualizar").onclick = carregarAcessos;
+  // Registra o acesso desta visita (público)
+  function registrarAcesso(){
+    fetch("/api/acessos", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({sid: getSid()}),
+      cache: "no-store"
+    }).catch(() => {});
+  }
+  // Campos do admin não devem oferecer preenchimento automático do navegador
+  document.querySelectorAll("#admin input, #admin textarea").forEach(el => { el.setAttribute("autocomplete", "off"); });
+  registrarAcesso();
   atualizarOuvintes();
   setInterval(atualizarOuvintes, 60000);
 
@@ -1454,7 +1586,6 @@ body.recolhido .side .grupo summary::after{display:none}
     const body = {
       stream: $("cfgStream").value.trim(),
       yt: $("cfgYt").value.trim(),
-      canal: $("cfgCanal").value.trim(),
       locutor: $("cfgLocutor").value.trim() || "Locutor a definir",
       programa: $("cfgPrograma").value.trim() || "Programa",
       genero: $("cfgGenero").value,
