@@ -307,6 +307,17 @@ body.recolhido .side .grupo summary::after{display:none}
 #painel > div{background:var(--panel);border:1px solid rgba(212,87,43,.5);border-radius:16px;padding:18px;margin-top:16px !important;box-shadow:inset 0 0 0 1px rgba(240,180,41,.06)}
 #painel > div:first-child{margin-top:0 !important}
 #painel .grid2{gap:14px}
+/* Botões pequenos das listas do admin (Editar, Remover): todos iguais */
+#admin .btn.alt{background:transparent;border:1px solid rgba(240,180,41,.6);color:var(--gold);padding:7px 16px !important;margin:0 6px 0 0 !important;font-size:12px;letter-spacing:.8px;border-radius:999px;transition:background .2s,color .2s}
+#admin .btn.alt:hover{background:var(--gold);color:#111}
+/* Etiquetas de estilo: degradê amarelo para laranja */
+#admin .tag{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#f0b429,#d4572b);color:#111;font-weight:700;font-size:13px;padding:6px 8px 6px 14px;border-radius:999px;margin:0 8px 8px 0;box-shadow:0 4px 12px rgba(240,180,41,.18)}
+#admin .tag button{color:#111 !important;font-size:12px !important;font-weight:900;opacity:.75;padding:0 4px !important}
+#admin .tag button:hover{opacity:1}
+/* Campos de data e horário */
+#admin input[type=time],#admin input[type=date]{color-scheme:dark;background:#101018;color:#f4f4f7;border:1px solid rgba(240,180,41,.35);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;letter-spacing:.5px;min-height:44px;box-sizing:border-box;width:100%;cursor:pointer}
+#admin input[type=time]::-webkit-calendar-picker-indicator,#admin input[type=date]::-webkit-calendar-picker-indicator{filter:invert(78%) sepia(60%) saturate(800%) hue-rotate(5deg);opacity:.9;cursor:pointer}
+#admin input:focus,#admin select:focus,#admin textarea:focus{outline:none;border-color:var(--gold) !important;box-shadow:0 0 0 3px rgba(240,180,41,.2)}
 </style>
 </head>
 <body>
@@ -1433,7 +1444,9 @@ body.recolhido .side .grupo summary::after{display:none}
     $("locCancelar").style.display = "";
     $("msg").textContent = "Editando " + l.nome + ". Altere os dados e clique em Salvar alteração, depois em Salvar e publicar.";
     // Leva a tela até o formulário de locutores (e não ao topo do admin)
-    $("locNome").scrollIntoView({behavior: "smooth", block: "center"});
+    const bloco = $("locNome").closest(".grid2") || $("locNome");
+    const y = bloco.getBoundingClientRect().top + window.scrollY - 140;
+    window.scrollTo({top: Math.max(0, y), behavior: "smooth"});
     $("locNome").focus({preventScroll: true});
   }
   $("locCancelar").onclick = () => { limparFormLoc(); $("msg").textContent = ""; };
